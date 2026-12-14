@@ -1,0 +1,2447 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>圍欄設計師 2.0｜香港小四數學 4M1 周界(一)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- 繁體中文字體（符合香港小學字形清晰易讀要求） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 16%, #f0fdf4 36%, #dcfce7 100%);
+      min-height: 100vh;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    /* 農莊立體按鈕 */
+    .farm-btn {
+      transition: transform 0.13s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.13s ease, background-color 0.15s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .farm-btn:active {
+      transform: translateY(2px) scale(0.97);
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      border-bottom: 4px solid #166534;
+      color: #ffffff;
+    }
+    .btn-green:active { border-bottom-width: 1px; }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      border-bottom: 4px solid #075985;
+      color: #ffffff;
+    }
+    .btn-blue:active { border-bottom-width: 1px; }
+
+    .btn-wood {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      border-bottom: 4px solid #92400e;
+      color: #ffffff;
+    }
+    .btn-wood:active { border-bottom-width: 1px; }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
+      border-bottom: 4px solid #581c87;
+      color: #ffffff;
+    }
+    .btn-purple:active { border-bottom-width: 1px; }
+
+    .btn-slate {
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      border-bottom: 4px solid #94a3b8;
+      color: #334155;
+    }
+    .btn-slate:active { border-bottom-width: 1px; }
+
+    /* 防止 iPad 拖曳畫布時誤觸捲動或反白選字 */
+    .interactive-svg {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* 凹字型紅色內壁邊警示脈衝 */
+    @keyframes trapPulse {
+      0%, 100% {
+        stroke: #ef4444;
+        stroke-width: 8;
+        filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.85));
+      }
+      50% {
+        stroke: #fca5a5;
+        stroke-width: 11.5;
+        filter: drop-shadow(0 0 15px rgba(239, 68, 68, 1));
+      }
+    }
+    .trap-wall-flash {
+      animation: trapPulse 0.85s ease-in-out infinite;
+    }
+
+    /* 無法抵消內壁被點擊時的搖晃提示 */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .shake-now {
+      animation: gentleShake 0.4s ease-in-out;
+    }
+
+    /* 可拖曳手柄呼吸提示 */
+    @keyframes handleGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+    .handle-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: handleGlow 1.7s ease-in-out infinite;
+    }
+
+    /* 卡片浮入動畫 */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.9) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .pop-in {
+      animation: popIn 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 慶祝彩帶飄落 */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(360px) rotate(540deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 16px;
+      border-radius: 3px;
+      animation: confettiFall 2.1s ease-in forwards;
+      pointer-events: none;
+    }
+
+    /* 觸控數字鍵盤按鍵 */
+    .numpad-key {
+      transition: transform 0.1s ease, background-color 0.1s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .numpad-key:active {
+      transform: scale(0.93);
+    }
+
+    /* 算式選項卡 */
+    .formula-card {
+      transition: all 0.16s ease;
+      user-select: none;
+    }
+    .formula-card:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body class="pb-6">
+
+  <!-- ==================== 頂部導覽列（針對 iPad 橫屏精簡高度） ==================== -->
+  <header class="sticky top-0 z-30 bg-white/92 backdrop-blur-md border-b-2 border-emerald-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- 品牌與課程標示 -->
+      <div class="flex items-center gap-2">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-green-600 flex items-center justify-center shadow border-2 border-white text-xl">
+          🏡
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-black text-emerald-900 leading-tight flex items-center gap-1.5">
+            圍欄設計師
+            <span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+              4M1 周界(一)
+            </span>
+          </h1>
+          <p class="text-[11px] text-emerald-700 font-medium hidden md:block">
+            香港小四數學互動探究｜巡邏量周界 × 雙向移邊法
+          </p>
+        </div>
+      </div>
+
+      <!-- 模組分頁切換 -->
+      <nav class="flex items-center gap-1.5 order-3 sm:order-2 w-full sm:w-auto justify-center" aria-label="遊戲模組切換">
+        <button id="tab-mod1" type="button" onclick="switchModule(1)"
+          class="farm-btn flex-1 sm:flex-none px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm">
+          <span>🌻</span>
+          <span>模組一：定長圍欄工廠</span>
+        </button>
+        <button id="tab-mod2" type="button" onclick="switchModule(2)"
+          class="farm-btn flex-1 sm:flex-none px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm">
+          <span>✨</span>
+          <span>模組二：移邊魔法工作坊</span>
+        </button>
+      </nav>
+
+      <!-- 右側工具：教師課堂指引 + 音效 -->
+      <div class="flex items-center gap-1.5 order-2 sm:order-3">
+        <button type="button" onclick="openTeacherModal()"
+          class="farm-btn px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-bold text-xs sm:text-sm flex items-center gap-1">
+          <span>👩‍🏫</span>
+          <span class="hidden sm:inline">課堂討論題</span>
+        </button>
+        <button id="btn-sound" type="button" onclick="toggleSound()"
+          class="farm-btn px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-xs sm:text-sm flex items-center gap-1"
+          aria-label="切換音效">
+          <span id="sound-icon">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 浮動提示訊息條 (不使用 alert) ==================== -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[92%] max-w-lg flex flex-col items-center gap-1.5"></div>
+
+  <!-- ==================== 主內容區 ==================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-4 mt-3">
+
+    <!-- =========================================================
+         模組一：定長圍欄工廠（活動一）
+         ========================================================= -->
+    <section id="module-1" class="block">
+      <!-- 任務目標與分層控制列 -->
+      <div class="bg-white rounded-3xl p-3 shadow-md border-2 border-emerald-100 mb-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl sm:text-3xl">🧑‍🌾</span>
+          <div>
+            <h2 class="text-sm sm:text-base font-black text-slate-800">
+              任務：用剛好 <span id="m1-target-badge" class="text-emerald-600 text-lg font-black">24 m</span> 圍欄，集齊全部不同形狀的長方形或正方形菜園！
+            </h2>
+            <p class="text-xs text-slate-500 font-medium">
+              拖曳「🟠 橙色木柱」改變尺寸；試按「🐶 巡邏量周界」親眼看看小狗繞菜園走一圈的長度！
+            </p>
+          </div>
+        </div>
+
+        <!-- 任務切換與照顧學習多樣性工具 -->
+        <div class="flex flex-wrap items-center gap-1.5 w-full lg:w-auto justify-end">
+          <div class="inline-flex bg-slate-100 p-1 rounded-2xl border border-slate-200">
+            <button id="btn-m1-24" type="button" onclick="setM1Target(24)"
+              class="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition-all">
+              標準：24 m
+            </button>
+            <button id="btn-m1-30" type="button" onclick="setM1Target(30)"
+              class="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition-all">
+              🌟 進階：30 m
+            </button>
+          </div>
+
+          <button id="btn-toggle-all-sides" type="button" onclick="toggleM1AllSides()"
+            class="farm-btn px-3 py-1.5 rounded-2xl text-xs font-bold border-2 transition-all flex items-center gap-1">
+            <span>👁️</span>
+            <span id="all-sides-text">四邊長度：開</span>
+          </button>
+
+          <button id="btn-toggle-crops" type="button" onclick="toggleM1CropCount()"
+            class="farm-btn px-3 py-1.5 rounded-2xl text-xs font-bold border-2 transition-all flex items-center gap-1">
+            <span>🌱</span>
+            <span id="crops-toggle-text">顯示草地格數：關</span>
+          </button>
+
+          <button type="button" onclick="openReverseQuizModal()"
+            class="farm-btn btn-purple px-3 py-1.5 rounded-2xl text-xs font-black flex items-center gap-1 shadow-sm">
+            <span>🧠</span>
+            <span>知周界求闊</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 工作區：左側方格草地 + 右側圖鑑 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+
+        <!-- 左側：互動方格草地 -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-3 shadow-lg border-2 border-emerald-200">
+          <!-- 即時數據膠囊 -->
+          <div id="m1-kpi-grid" class="grid grid-cols-3 gap-2 mb-2.5">
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl py-1.5 px-2 text-center">
+              <div class="text-[11px] font-bold text-sky-700">長 (m)</div>
+              <div id="m1-live-len" class="text-lg sm:text-2xl font-black text-sky-900 tabular-nums">6 m</div>
+            </div>
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl py-1.5 px-2 text-center">
+              <div class="text-[11px] font-bold text-amber-700">闊 (m)</div>
+              <div id="m1-live-wid" class="text-lg sm:text-2xl font-black text-amber-900 tabular-nums">4 m</div>
+            </div>
+            <div id="m1-perim-box" class="bg-slate-50 border-2 border-slate-200 rounded-2xl py-1.5 px-2 text-center transition-colors">
+              <div class="text-[11px] font-bold text-slate-600">目前周界</div>
+              <div id="m1-live-perim" class="text-lg sm:text-2xl font-black text-slate-800 tabular-nums">20 m</div>
+            </div>
+            <div id="m1-crop-kpi" class="hidden bg-lime-50 border-2 border-lime-300 rounded-2xl py-1.5 px-2 text-center">
+              <div class="text-[11px] font-bold text-lime-700">🌱 草地格數</div>
+              <div id="m1-live-crops" class="text-lg sm:text-2xl font-black text-lime-800 tabular-nums">24 格</div>
+            </div>
+          </div>
+
+          <!-- SVG 方格草地畫布 -->
+          <div class="relative w-full bg-emerald-100 rounded-2xl overflow-hidden border-4 border-emerald-300 shadow-inner">
+            <svg id="m1-svg" class="interactive-svg w-full h-auto block" viewBox="0 0 600 500" aria-label="農莊方格草地"></svg>
+            <!-- 小狗巡邏即時讀數徽章 -->
+            <div id="m1-patrol-hud" class="hidden absolute top-2.5 left-2.5 bg-slate-900/90 text-white px-3.5 py-1.5 rounded-2xl font-black text-xs sm:text-sm shadow-lg border-2 border-amber-400 flex items-center gap-2 pop-in">
+              <span>🐶</span>
+              <span id="m1-patrol-text" class="tabular-nums">已巡邏：0 m</span>
+            </div>
+          </div>
+
+          <!-- 底部微調與操作列 -->
+          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 bg-emerald-50/90 rounded-2xl p-2 border border-emerald-200">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="flex items-center gap-1">
+                <span class="text-xs font-bold text-sky-800">橫邊：</span>
+                <button type="button" onclick="adjustM1Size(-1, 0)" class="farm-btn btn-slate w-9 h-9 rounded-xl font-black text-lg flex items-center justify-center">−</button>
+                <span id="m1-ctrl-w" class="w-7 text-center font-black text-sky-900 tabular-nums text-sm">6</span>
+                <button type="button" onclick="adjustM1Size(1, 0)" class="farm-btn btn-slate w-9 h-9 rounded-xl font-black text-lg flex items-center justify-center">+</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-xs font-bold text-amber-800">直邊：</span>
+                <button type="button" onclick="adjustM1Size(0, -1)" class="farm-btn btn-slate w-9 h-9 rounded-xl font-black text-lg flex items-center justify-center">−</button>
+                <span id="m1-ctrl-h" class="w-7 text-center font-black text-amber-900 tabular-nums text-sm">4</span>
+                <button type="button" onclick="adjustM1Size(0, 1)" class="farm-btn btn-slate w-9 h-9 rounded-xl font-black text-lg flex items-center justify-center">+</button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 ml-auto">
+              <button type="button" onclick="startM1Patrol()"
+                class="farm-btn btn-wood px-3 py-2 rounded-xl font-bold text-xs sm:text-sm shadow flex items-center gap-1">
+                <span>🐶</span>
+                <span>巡邏量周界</span>
+              </button>
+              <button id="btn-m1-save" type="button" onclick="tryRecordM1(true)"
+                class="farm-btn btn-green px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm shadow flex items-center gap-1">
+                <span>📌</span>
+                <span>收錄圖鑑</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：圍欄設計圖鑑 -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-3.5 shadow-lg border-2 border-amber-200 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">📘</span>
+              <div>
+                <h3 class="text-base sm:text-lg font-black text-amber-900">圍欄設計圖鑑</h3>
+                <p class="text-[11px] text-slate-500">點擊表格任一列，即可在草地上重現比較大小！</p>
+              </div>
+            </div>
+            <span id="m1-progress-text" class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-black text-xs sm:text-sm border border-amber-300 tabular-nums">
+              0 / 6 款
+            </span>
+          </div>
+
+          <!-- 收集進度條 -->
+          <div class="w-full h-2.5 bg-amber-100 rounded-full overflow-hidden mb-2.5 border border-amber-200">
+            <div id="m1-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-500 transition-all duration-500 rounded-full" style="width: 0%"></div>
+          </div>
+
+          <!-- 紀錄表 -->
+          <div class="overflow-hidden rounded-2xl border-2 border-slate-200">
+            <table class="w-full text-center border-collapse">
+              <thead>
+                <tr class="bg-amber-50 text-amber-900 text-xs font-black border-b-2 border-amber-200">
+                  <th class="py-2 px-1">款</th>
+                  <th class="py-2 px-1 text-sky-800">長 (m)</th>
+                  <th class="py-2 px-1 text-amber-800">闊 (m)</th>
+                  <th class="py-2 px-1 text-emerald-800 bg-emerald-50/70">長 + 闊</th>
+                  <th id="m1-th-crops" class="hidden py-2 px-1 text-lime-800 bg-lime-50/70">🌱 格數</th>
+                  <th class="py-2 px-1">特徵</th>
+                </tr>
+              </thead>
+              <tbody id="m1-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm font-bold"></tbody>
+            </table>
+          </div>
+
+          <!-- 規律發現提示卡 -->
+          <div class="mt-2.5 p-3 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-200">
+            <div class="flex items-start gap-2">
+              <span class="text-lg mt-0.5">💡</span>
+              <div class="text-xs sm:text-sm text-emerald-900 leading-relaxed">
+                <p class="font-black mb-0.5">小偵探觀察站：</p>
+                <p id="m1-discovery-text"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-2.5 flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-400">小提示：開啟「顯示草地格數」可比較空間大小</span>
+            <button type="button" onclick="resetM1Records()"
+              class="farm-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-200">
+              🔄 清空圖鑑
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         模組二：移邊魔法工作坊（活動二）
+         ========================================================= -->
+    <section id="module-2" class="hidden">
+      <!-- 關卡選擇與操作工具列 -->
+      <div class="bg-white rounded-3xl p-2.5 sm:p-3 shadow-md border-2 border-sky-100 mb-3 flex flex-wrap items-center justify-between gap-2">
+        <!-- 5 個漸進與遷移關卡 -->
+        <div class="flex flex-wrap items-center gap-1.5 w-full xl:w-auto">
+          <button id="btn-lvl-1" type="button" onclick="selectM2Level(1)"
+            class="farm-btn flex-1 sm:flex-none px-3 py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1">
+            <span>1️⃣ L 型</span>
+            <span id="badge-lvl-1" class="hidden">✅</span>
+          </button>
+          <button id="btn-lvl-2" type="button" onclick="selectM2Level(2)"
+            class="farm-btn flex-1 sm:flex-none px-3 py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1">
+            <span>2️⃣ 三層階梯</span>
+            <span id="badge-lvl-2" class="hidden">✅</span>
+          </button>
+          <button id="btn-lvl-3" type="button" onclick="selectM2Level(3)"
+            class="farm-btn flex-1 sm:flex-none px-3 py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1">
+            <span>3️⃣ 上方凹字</span>
+            <span id="badge-lvl-3" class="hidden">✅</span>
+          </button>
+          <button id="btn-lvl-4" type="button" onclick="selectM2Level(4)"
+            class="farm-btn flex-1 sm:flex-none px-3 py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1">
+            <span>4️⃣ 側邊凹字</span>
+            <span id="badge-lvl-4" class="hidden">✅</span>
+          </button>
+          <button id="btn-lvl-5" type="button" onclick="selectM2Level(5)"
+            class="farm-btn flex-1 sm:flex-none px-3 py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 flex items-center justify-center gap-1">
+            <span>🎨 自創題目</span>
+          </button>
+        </div>
+
+        <!-- 互動示範快捷鍵 -->
+        <div class="flex flex-wrap items-center gap-1.5 ml-auto">
+          <button type="button" onclick="startM2Patrol()"
+            class="farm-btn btn-wood px-3 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1 shadow">
+            <span>🐶</span>
+            <span>巡邏量周界</span>
+          </button>
+          <button type="button" onclick="autoShiftNextM2()"
+            class="farm-btn btn-blue px-3 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1 shadow">
+            <span>🪄</span>
+            <span>移邊動畫</span>
+          </button>
+          <button type="button" onclick="resetM2Segments()"
+            class="farm-btn btn-slate px-3 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1">
+            <span>↩️</span>
+            <span>還原</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 主工作區：左側移邊互動畫布 + 右側兩步解題板 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+
+        <!-- 左側：移邊畫布 -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-3 shadow-lg border-2 border-sky-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div>
+              <h2 id="m2-level-title" class="text-base sm:text-lg font-black text-slate-800">關卡 1：L 型菜園</h2>
+              <p id="m2-level-desc" class="text-xs text-slate-500 font-medium">
+                把彩色邊線「來回滑動」或輕點，親眼驗證平移時線段長度不變！
+              </p>
+            </div>
+            <div id="m2-shift-counter" class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 font-black text-xs border border-sky-200">
+              已移邊：0 / 2 條
+            </div>
+          </div>
+
+          <!-- 關卡 5：自創題目控制條（支援自創階梯或自創凹字型） -->
+          <div id="m2-custom-bar" class="hidden mb-2.5 p-2.5 rounded-2xl bg-violet-50 border-2 border-violet-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2.5 text-xs font-bold text-violet-900">
+              <label class="flex items-center gap-1">
+                圖形：
+                <select id="custom-shape" onchange="onCustomShapeChange()" class="rounded-lg border-2 border-violet-300 bg-white px-2 py-1 font-black text-violet-800">
+                  <option value="stair">階梯型</option>
+                  <option value="notch">凹字型</option>
+                </select>
+              </label>
+              <label class="flex items-center gap-1">
+                總長：
+                <select id="custom-L" onchange="generateCustomLevel()" class="rounded-lg border-2 border-violet-300 bg-white px-2 py-1 font-black text-violet-800">
+                  <option value="10" selected>10 m</option>
+                  <option value="12">12 m</option>
+                  <option value="14">14 m</option>
+                </select>
+              </label>
+              <label class="flex items-center gap-1">
+                總闊：
+                <select id="custom-W" onchange="generateCustomLevel()" class="rounded-lg border-2 border-violet-300 bg-white px-2 py-1 font-black text-violet-800">
+                  <option value="6">6 m</option>
+                  <option value="8" selected>8 m</option>
+                  <option value="10">10 m</option>
+                </select>
+              </label>
+              <label id="custom-param-wrap" class="flex items-center gap-1">
+                <span id="custom-param-label">級數：</span>
+                <select id="custom-param" onchange="generateCustomLevel()" class="rounded-lg border-2 border-violet-300 bg-white px-2 py-1 font-black text-violet-800">
+                  <option value="2">2</option>
+                  <option value="3" selected>3</option>
+                  <option value="4">4</option>
+                </select>
+              </label>
+            </div>
+            <button type="button" onclick="generateCustomLevel()"
+              class="farm-btn btn-wood px-3 py-1.5 rounded-xl font-bold text-xs">
+              🎲 重新生成
+            </button>
+          </div>
+
+          <!-- SVG 移邊互動畫布 -->
+          <div class="relative w-full bg-gradient-to-b from-emerald-50 to-green-100 rounded-2xl overflow-hidden border-4 border-emerald-300 shadow-inner">
+            <svg id="m2-svg" class="interactive-svg w-full h-auto block" viewBox="0 0 640 430" aria-label="移邊魔法互動畫布"></svg>
+            <!-- 小狗巡邏即時讀數徽章 -->
+            <div id="m2-patrol-hud" class="hidden absolute top-2.5 left-2.5 bg-slate-900/90 text-white px-3.5 py-1.5 rounded-2xl font-black text-xs sm:text-sm shadow-lg border-2 border-amber-400 flex items-center gap-2 pop-in">
+              <span>🐶</span>
+              <span id="m2-patrol-text" class="tabular-nums">已巡邏：0 m</span>
+            </div>
+          </div>
+
+          <!-- 凹字型陷阱即時警告卡 -->
+          <div id="m2-trap-alert" class="hidden mt-2.5 p-3 rounded-2xl bg-rose-50 border-2 border-rose-400 shadow-sm pop-in">
+            <div class="flex items-start gap-2">
+              <span class="text-xl leading-none">🚨</span>
+              <div>
+                <p id="m2-trap-title" class="font-black text-rose-700 text-xs sm:text-sm">
+                  留意這兩條紅色的內壁邊還沒有算進去喔！
+                </p>
+                <p id="m2-trap-sub" class="text-xs text-rose-600 font-medium mt-0.5">
+                  試試按「🐶 巡邏量周界」，親眼看看小狗一定要走進凹槽再走出來，所以必須多加這兩條內壁邊！
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 圖例說明 -->
+          <div class="mt-2.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-bold text-slate-600 bg-slate-50 rounded-xl py-1.5 px-2.5 border border-slate-200">
+            <span class="flex items-center gap-1"><span class="inline-block w-4 h-1.5 rounded bg-amber-700"></span>原有外框</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-4 h-1.5 rounded bg-sky-500"></span>可雙向滑動內邊</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-4 border-t-2 border-dashed border-sky-500"></span>原位同色虛線</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-4 h-1.5 rounded bg-rose-500"></span>額外內壁邊</span>
+          </div>
+        </div>
+
+        <!-- 右側：二人協作「步驟一：選算式策略」＋「步驟二：算答案」 -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-3.5 shadow-lg border-2 border-sky-200 flex flex-col gap-3">
+
+          <!-- 步驟一：算式思考卡（強化口述算式與結構推理） -->
+          <div class="bg-sky-50/80 rounded-2xl p-3 border-2 border-sky-200">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs sm:text-sm font-black text-sky-900 flex items-center gap-1.5">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-sky-600 text-white text-xs">1</span>
+                先想想：應該用哪一條算式？
+              </span>
+              <span id="m2-formula-status" class="text-[11px] font-bold text-sky-600">可點選驗證</span>
+            </div>
+            <div id="m2-formula-choices" class="grid grid-cols-1 gap-1.5">
+              <!-- JS 動態生成 3 張策略算式卡 -->
+            </div>
+          </div>
+
+          <!-- 診斷回饋區 -->
+          <div id="m2-feedback-box" class="hidden p-3 rounded-2xl border-2 text-xs sm:text-sm font-bold leading-relaxed pop-in"></div>
+
+          <!-- 步驟二：觸控數字鍵盤答題 -->
+          <div class="bg-slate-50 rounded-2xl p-3 border-2 border-slate-200">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs sm:text-sm font-black text-slate-700 flex items-center gap-1.5">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-600 text-white text-xs">2</span>
+                輸入菜園的總周界：
+              </span>
+              <span class="text-[11px] font-bold text-slate-400">二人輪換：操作員 / 算式員</span>
+            </div>
+
+            <div class="flex items-center gap-2 mb-2.5">
+              <div class="flex-1 bg-white border-2 border-sky-300 rounded-2xl px-3.5 py-2 flex items-center justify-between shadow-inner">
+                <input id="m2-answer-input" type="text" inputmode="numeric" readonly
+                  placeholder="輸入答案"
+                  class="w-full text-2xl font-black text-slate-800 focus:outline-none bg-transparent tabular-nums" />
+                <span class="text-lg font-black text-slate-400 ml-1">m</span>
+              </div>
+              <button type="button" onclick="checkM2Answer()"
+                class="farm-btn btn-green px-4 py-3 rounded-2xl font-black text-sm sm:text-base shadow whitespace-nowrap">
+                提交答案
+              </button>
+            </div>
+
+            <!-- 緊湊型 iPad 大按鈕數字鍵盤 -->
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" onclick="numpadPress('7')" class="numpad-key bg-white hover:bg-sky-50 border-2 border-slate-200 rounded-xl py-2 text-lg font-black text-slate-700 shadow-sm">7</button>
+              <button type="button" onclick="numpadPress('8')" class="numpad-key bg-white hover:bg-sky-50 border-2 border-slate-200 rounded-xl py-2 text-lg font-black text-slate-700 shadow-sm">8</button>
+              <button type="button" onclick="numpadPress('9')" class="numpad-key bg-white hover:bg-sky-50 border-2 border-slate-200 rounded-xl py-2 text-lg font-black text-slate-700 shadow-sm">9</button>
+
+              <button type="button" onclick="numpadPress('4')" class="numpad-key bg-white hover:bg-sky-50 border-2 border-slate-200 rounded-xl py-2 text-lg font-black text-slate-700 shadow-sm">4</button>
+              <button type="button" onclick="numpadPress('5')" class="numpad-key bg-white hover:bg-sky-50 border-2 border-slate-200 rounded-xl py-2 text-lg font-black text-slate-700 shadow-sm">5</button>
+              <button type="button" onclick="numpadPress('6')" class="numpad-key bg-white hover:bg-sky-50 border-2 border-slate-200 rounded-xl py-2 text-lg font-black text-slate-700 shadow-sm">6</button>
+
+              <button type="button" onclick="numpadPress('1')" class="numpad-key bg-white hover:bg-sky-50 border-2 border-slate-200 rounded-xl py-2 text-lg font-black text-slate-700 shadow-sm">1</button>
+              <button type="button" onclick="numpadPress('2')" class="numpad-key bg-white hover:bg-sky-50 border-2 border-slate-200 rounded-xl py-2 text-lg font-black text-slate-700 shadow-sm">2</button>
+              <button type="button" onclick="numpadPress('3')" class="numpad-key bg-white hover:bg-sky-50 border-2 border-slate-200 rounded-xl py-2 text-lg font-black text-slate-700 shadow-sm">3</button>
+
+              <button type="button" onclick="numpadClear()" class="numpad-key bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 rounded-xl py-2 text-sm font-black text-rose-600 shadow-sm">清空</button>
+              <button type="button" onclick="numpadPress('0')" class="numpad-key bg-white hover:bg-sky-50 border-2 border-slate-200 rounded-xl py-2 text-lg font-black text-slate-700 shadow-sm">0</button>
+              <button type="button" onclick="numpadBackspace()" class="numpad-key bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 rounded-xl py-2 text-sm font-black text-amber-700 shadow-sm">⌫ 刪除</button>
+            </div>
+          </div>
+
+          <!-- 通關算式解析卡 -->
+          <div id="m2-solution-card" class="hidden p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50 to-green-100 border-2 border-emerald-400 pop-in">
+            <div class="font-black text-emerald-800 text-sm sm:text-base mb-1.5">🎉 答對了！算式大揭秘：</div>
+            <div id="m2-solution-formula" class="bg-white rounded-xl p-2.5 text-center font-black text-base sm:text-lg text-emerald-900 border border-emerald-200 shadow-sm tabular-nums"></div>
+            <p id="m2-solution-note" class="text-xs text-emerald-800 font-medium mt-2 leading-relaxed"></p>
+            <div class="mt-2.5 flex justify-end">
+              <button id="btn-m2-next" type="button" onclick="goNextM2Level()"
+                class="farm-btn btn-wood px-4 py-2 rounded-xl font-black text-xs sm:text-sm shadow">
+                挑戰下一關 ➜
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 彈窗 1：慶祝通關 Modal ==================== -->
+  <div id="celebration-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-amber-300 text-center overflow-hidden pop-in">
+      <div id="confetti-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+      <div class="relative z-10">
+        <div id="modal-emoji" class="text-5xl mb-2">🏆</div>
+        <h3 id="modal-title" class="text-xl sm:text-2xl font-black text-emerald-800 mb-2">恭喜成為圍欄大師！</h3>
+        <p id="modal-body" class="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed mb-4"></p>
+        <div id="modal-highlight" class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 text-xs sm:text-sm font-bold text-amber-900 mb-4 text-left leading-relaxed"></div>
+        <button type="button" onclick="closeCelebrationModal()"
+          class="farm-btn btn-green px-6 py-2.5 rounded-2xl font-black text-sm sm:text-base shadow-md">
+          太棒了！繼續探索
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 2：模組一「知周界求闊」逆運算快測 Modal ==================== -->
+  <div id="reverse-quiz-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border-4 border-purple-300 pop-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-black text-purple-900 flex items-center gap-1.5">
+          <span>🧠</span> 逆運算快測：知周界求闊
+        </h3>
+        <button type="button" onclick="closeReverseQuizModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600">✕</button>
+      </div>
+
+      <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-3.5 mb-3">
+        <p id="rq-question" class="text-sm sm:text-base font-black text-purple-950 leading-relaxed"></p>
+        <p class="text-xs text-purple-700 font-medium mt-1">
+          小提示：想想「長 + 闊 = 周界 ÷ 2」，不用逐條邊相加就能秒殺！
+        </p>
+      </div>
+
+      <!-- 選項按鈕 -->
+      <div id="rq-options" class="grid grid-cols-2 gap-2 mb-3"></div>
+
+      <!-- 結果回饋 -->
+      <div id="rq-feedback" class="hidden p-3 rounded-2xl border-2 text-xs sm:text-sm font-bold mb-3"></div>
+
+      <div class="flex items-center justify-between">
+        <span id="rq-score" class="text-xs font-black text-purple-700">連續答對：0 題</span>
+        <button type="button" onclick="nextReverseQuestion()"
+          class="farm-btn btn-purple px-4 py-2 rounded-xl font-black text-xs sm:text-sm shadow">
+          下一題 ➜
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 3：教師課堂討論題指引 Modal ==================== -->
+  <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-5 shadow-2xl border-4 border-amber-300 pop-in max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3 border-b-2 border-amber-100 pb-2.5">
+        <h3 class="text-lg font-black text-amber-900 flex items-center gap-2">
+          <span>👩‍🏫</span> 課堂投屏討論問題（4M1 周界(一)）
+        </h3>
+        <button type="button" onclick="closeTeacherModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm">
+        <div class="p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-200">
+          <h4 class="font-black text-emerald-900 mb-1.5">🌻 活動一（15 分鐘）：定長圍欄大搜查</h4>
+          <ul class="list-disc pl-5 space-y-1 text-emerald-950 font-medium">
+            <li>你一共圍出了多少個周界都是 24 m 的長方形或正方形？開啟「🌱 顯示草地格數」看看，它們裡面的大小一樣嗎？</li>
+            <li>觀察圖鑑表格，所有設計的「長 + 闊」都等於多少？這跟總周界 24 m 有什麼關係？</li>
+            <li>如果只知道菜園周界是 24 m、長是 9 m，怎樣最快算出闊是多少？（可點選「🧠 知周界求闊」即堂練習）</li>
+          </ul>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-sky-50 border-2 border-sky-200">
+          <h4 class="font-black text-sky-900 mb-1.5">✨ 活動二（20 分鐘）：移邊魔法工作坊</h4>
+          <ul class="list-disc pl-5 space-y-1 text-sky-950 font-medium">
+            <li>在階梯型菜園中，沒有標示每一級樓梯的長度，為什麼把線段向外平移後，就能知道它的總周界？</li>
+            <li>嘗試把彩色邊線「來回滑動」：把內凹邊線平移出去時，線段本身有沒有變長或變短？</li>
+            <li>比較「L 型」和「凹字型」：為什麼「凹字型」不能只算 (長 + 闊) × 2？按「🐶 巡邏量周界」觀察小狗多走了哪兩條邊！</li>
+          </ul>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-amber-50 border-2 border-amber-200 text-amber-900 font-bold">
+          🤝 二人協作建議：一人擔任「移邊操作員」，另一人擔任「口述算式員」並在步驟一選擇正確算式，每過一關互換角色！
+        </div>
+      </div>
+
+      <div class="mt-4 flex justify-end">
+        <button type="button" onclick="closeTeacherModal()"
+          class="farm-btn btn-wood px-5 py-2 rounded-xl font-black text-sm shadow">
+          返回遊戲畫面
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 遊戲核心邏輯 ==================== -->
+  <script>
+    /* =========================================================================
+       1. Web Audio API 輕量音效引擎（免外部檔案、支援 iPad 觸控喚醒）
+       ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureCtx() {
+        if (!enabled) return null;
+        try {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === 'suspended') ctx.resume();
+          return ctx;
+        } catch (_) { return null; }
+      }
+
+      function tone(freq, dur = 0.11, type = 'sine', vol = 0.13, delay = 0) {
+        const audio = ensureCtx();
+        if (!audio) return;
+        const now = audio.currentTime + delay;
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(audio.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      return {
+        toggle() { enabled = !enabled; return enabled; },
+        click() { tone(520, 0.06, 'triangle', 0.08); },
+        tick() { tone(390, 0.04, 'sine', 0.055); },
+        step() { tone(620, 0.04, 'sine', 0.045); },
+        shift() {
+          tone(440, 0.1, 'triangle', 0.11, 0);
+          tone(660, 0.14, 'triangle', 0.11, 0.07);
+        },
+        shiftBack() {
+          tone(580, 0.09, 'triangle', 0.1, 0);
+          tone(410, 0.12, 'triangle', 0.1, 0.06);
+        },
+        success() {
+          tone(523.25, 0.11, 'triangle', 0.14, 0);
+          tone(659.25, 0.11, 'triangle', 0.14, 0.08);
+          tone(783.99, 0.2, 'triangle', 0.15, 0.16);
+        },
+        fanfare() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => tone(n, 0.2, 'triangle', 0.15, i * 0.09));
+        },
+        warn() {
+          tone(250, 0.13, 'sawtooth', 0.075, 0);
+          tone(205, 0.16, 'sawtooth', 0.075, 0.11);
+        }
+      };
+    })();
+
+    function toggleSound() {
+      const on = SoundFX.toggle();
+      document.getElementById('sound-icon').textContent = on ? '🔊' : '🔇';
+      if (on) SoundFX.click();
+    }
+
+    /* =========================================================================
+       2. 共用工具（Toast 提示、彈窗、SVG 建立與座標轉換、小狗巡邏動畫控制器）
+       ========================================================================= */
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function createSvgEl(tag, attrs = {}, text = null) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      if (text !== null) el.textContent = text;
+      return el;
+    }
+
+    function clientToSvgPoint(svg, clientX, clientY) {
+      const pt = svg.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return { x: 0, y: 0 };
+      const res = pt.matrixTransform(ctm.inverse());
+      return { x: res.x, y: res.y };
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      const map = {
+        success: 'bg-emerald-600 text-white border-emerald-400',
+        warn: 'bg-amber-500 text-white border-amber-300',
+        error: 'bg-rose-600 text-white border-rose-400',
+        info: 'bg-sky-600 text-white border-sky-400'
+      };
+      div.className = `pop-in px-4 py-2 rounded-2xl shadow-xl border-2 font-bold text-xs sm:text-sm text-center ${map[type] || map.info}`;
+      div.textContent = msg;
+      container.innerHTML = '';
+      container.appendChild(div);
+      clearTimeout(container._timer);
+      container._timer = setTimeout(() => {
+        div.style.transition = 'opacity 0.28s ease, transform 0.28s ease';
+        div.style.opacity = '0';
+        div.style.transform = 'translateY(-6px)';
+        setTimeout(() => div.remove(), 290);
+      }, 2700);
+    }
+
+    function openCelebrationModal(emoji, title, body, highlight) {
+      document.getElementById('modal-emoji').textContent = emoji;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      document.getElementById('modal-highlight').innerHTML = highlight;
+      document.getElementById('celebration-modal').classList.remove('hidden');
+
+      const layer = document.getElementById('confetti-layer');
+      layer.innerHTML = '';
+      const colors = ['#f59e0b', '#22c55e', '#38bdf8', '#f43f5e', '#a855f7', '#eab308'];
+      for (let i = 0; i < 30; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.top = `${-10 - Math.random() * 30}px`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random() * 0.5}s`;
+        piece.style.animationDuration = `${1.5 + Math.random() * 1.1}s`;
+        layer.appendChild(piece);
+      }
+      SoundFX.fanfare();
+    }
+
+    function closeCelebrationModal() {
+      SoundFX.click();
+      document.getElementById('celebration-modal').classList.add('hidden');
+    }
+
+    function openTeacherModal() {
+      SoundFX.click();
+      document.getElementById('teacher-modal').classList.remove('hidden');
+    }
+    function closeTeacherModal() {
+      SoundFX.click();
+      document.getElementById('teacher-modal').classList.add('hidden');
+    }
+
+    // 通用「🐶 小狗巡邏量周界」動畫控制器（同時服務模組一與模組二）
+    const Patrol = {
+      rafId: null,
+      activeSvgId: null,
+      stop() {
+        if (this.rafId) {
+          cancelAnimationFrame(this.rafId);
+          this.rafId = null;
+        }
+        document.getElementById('m1-patrol-hud')?.classList.add('hidden');
+        document.getElementById('m2-patrol-hud')?.classList.add('hidden');
+        if (this.activeSvgId) {
+          const oldLayer = document.getElementById(`${this.activeSvgId}-patrol-layer`);
+          if (oldLayer) oldLayer.remove();
+          this.activeSvgId = null;
+        }
+      },
+      /**
+       * 沿封閉多邊形邊界步行一圈，實時累計已走米數，遇內壁邊時特別標紅提示
+       * @param {string} svgId - SVG DOM ID
+       * @param {string} hudId - 浮動讀數條 ID
+       * @param {string} hudTextId - 讀數文字 ID
+       * @param {Array<{x1,y1,x2,y2,len,isTrap}>} edges - SVG 像素邊段及對應米數
+       * @param {number} totalMeters - 總周界（米）
+       */
+      run(svgId, hudId, hudTextId, edges, totalMeters) {
+        this.stop();
+        const svg = document.getElementById(svgId);
+        if (!svg || !edges.length) return;
+        this.activeSvgId = svgId;
+
+        const layer = createSvgEl('g', { id: `${svgId}-patrol-layer`, 'pointer-events': 'none' });
+        const trailPath = createSvgEl('path', {
+          d: '',
+          fill: 'none',
+          stroke: '#facc15',
+          'stroke-width': 9,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+          opacity: '0.92'
+        });
+        const dogGroup = createSvgEl('g');
+        dogGroup.appendChild(createSvgEl('circle', {
+          cx: 0, cy: 0, r: 17,
+          fill: '#ffffff', stroke: '#f59e0b', 'stroke-width': 3
+        }));
+        dogGroup.appendChild(createSvgEl('text', {
+          x: 0, y: 2, 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': '20'
+        }, '🐶'));
+
+        layer.appendChild(trailPath);
+        layer.appendChild(dogGroup);
+        svg.appendChild(layer);
+
+        const hud = document.getElementById(hudId);
+        const hudText = document.getElementById(hudTextId);
+        hud.classList.remove('hidden');
+
+        // 預先計算累計長度表
+        let acc = 0;
+        const segments = edges.map(e => {
+          const startM = acc;
+          acc += e.len;
+          return { ...e, startM, endM: acc };
+        });
+
+        const speedMetersPerSec = Math.max(7.5, totalMeters / 4.2); // 約 4 秒巡邏一圈
+        const startTime = performance.now();
+        let lastIntMeter = -1;
+
+        const frame = (now) => {
+          const elapsedSec = (now - startTime) / 1000;
+          const distM = Math.min(totalMeters, elapsedSec * speedMetersPerSec);
+
+          // 構建已走軌跡 path 並求當前小狗位置
+          let d = `M ${segments[0].x1} ${segments[0].y1}`;
+          let curX = segments[0].x1;
+          let curY = segments[0].y1;
+          let onTrap = false;
+
+          for (const seg of segments) {
+            if (distM >= seg.endM) {
+              d += ` L ${seg.x2} ${seg.y2}`;
+              curX = seg.x2;
+              curY = seg.y2;
+            } else if (distM > seg.startM) {
+              const frac = (distM - seg.startM) / seg.len;
+              curX = seg.x1 + (seg.x2 - seg.x1) * frac;
+              curY = seg.y1 + (seg.y2 - seg.y1) * frac;
+              d += ` L ${curX} ${curY}`;
+              onTrap = !!seg.isTrap;
+              break;
+            } else {
+              break;
+            }
+          }
+
+          trailPath.setAttribute('d', d);
+          trailPath.setAttribute('stroke', onTrap ? '#ef4444' : '#facc15');
+          dogGroup.setAttribute('transform', `translate(${curX}, ${curY})`);
+
+          const shownInt = Math.floor(distM);
+          if (shownInt > lastIntMeter && shownInt < totalMeters) {
+            lastIntMeter = shownInt;
+            if (shownInt % 2 === 0) SoundFX.step();
+          }
+
+          if (onTrap) {
+            hud.className = 'absolute top-2.5 left-2.5 bg-rose-600 text-white px-3.5 py-1.5 rounded-2xl font-black text-xs sm:text-sm shadow-lg border-2 border-white flex items-center gap-2';
+            hudText.textContent = `走過紅色內壁邊！累計：${distM.toFixed(1)} m`;
+          } else {
+            hud.className = 'absolute top-2.5 left-2.5 bg-slate-900/90 text-white px-3.5 py-1.5 rounded-2xl font-black text-xs sm:text-sm shadow-lg border-2 border-amber-400 flex items-center gap-2';
+            hudText.textContent = distM >= totalMeters
+              ? `✅ 巡邏完成！圍欄總周界 = ${totalMeters} m`
+              : `已巡邏：${distM.toFixed(1)} m`;
+          }
+
+          if (distM < totalMeters) {
+            this.rafId = requestAnimationFrame(frame);
+          } else {
+            SoundFX.success();
+            this.rafId = null;
+          }
+        };
+
+        this.rafId = requestAnimationFrame(frame);
+      }
+    };
+
+    // 切換模組
+    let currentModule = 1;
+    function switchModule(num) {
+      Patrol.stop();
+      SoundFX.click();
+      currentModule = num;
+      const m1 = document.getElementById('module-1');
+      const m2 = document.getElementById('module-2');
+      const t1 = document.getElementById('tab-mod1');
+      const t2 = document.getElementById('tab-mod2');
+
+      if (num === 1) {
+        m1.classList.remove('hidden');
+        m2.classList.add('hidden');
+        t1.className = 'farm-btn btn-green flex-1 sm:flex-none px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow';
+        t2.className = 'farm-btn btn-slate flex-1 sm:flex-none px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5';
+        renderM1();
+      } else {
+        m1.classList.add('hidden');
+        m2.classList.remove('hidden');
+        t1.className = 'farm-btn btn-slate flex-1 sm:flex-none px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5';
+        t2.className = 'farm-btn btn-blue flex-1 sm:flex-none px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow';
+        renderM2();
+      }
+    }
+
+    /* =========================================================================
+       3. 模組一：定長圍欄工廠（含草地格數面積伏筆 ＋ 巡邏量周界 ＋ 逆運算快測）
+       ========================================================================= */
+    const M1 = {
+      targetPerimeter: 24,
+      gridCols: 12,
+      gridRows: 12,
+      rectW: 6,
+      rectH: 4,
+      originX: 1,
+      originY: 1,
+      showAllSides: true,
+      showCropCount: false,
+      isDragging: false,
+      records: { 24: [], 30: [] },
+      celebrated: { 24: false, 30: false }
+    };
+
+    function getM1MaxUniqueCount(p) {
+      return Math.floor((p / 2) / 2);
+    }
+
+    function setM1Target(p) {
+      Patrol.stop();
+      SoundFX.click();
+      M1.targetPerimeter = p;
+      if (p === 24) {
+        M1.gridCols = 12; M1.gridRows = 12;
+        M1.rectW = 6; M1.rectH = 4;
+      } else {
+        M1.gridCols = 15; M1.gridRows = 15;
+        M1.rectW = 8; M1.rectH = 5;
+      }
+      updateM1TargetButtons();
+      renderM1();
+      renderM1Table();
+    }
+
+    function updateM1TargetButtons() {
+      const b24 = document.getElementById('btn-m1-24');
+      const b30 = document.getElementById('btn-m1-30');
+      document.getElementById('m1-target-badge').textContent = `${M1.targetPerimeter} m`;
+      if (M1.targetPerimeter === 24) {
+        b24.className = 'px-3 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-emerald-600 text-white shadow';
+        b30.className = 'px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600';
+      } else {
+        b24.className = 'px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600';
+        b30.className = 'px-3 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-amber-500 text-white shadow';
+      }
+    }
+
+    function toggleM1AllSides() {
+      SoundFX.click();
+      M1.showAllSides = !M1.showAllSides;
+      const btn = document.getElementById('btn-toggle-all-sides');
+      const txt = document.getElementById('all-sides-text');
+      if (M1.showAllSides) {
+        btn.className = 'farm-btn px-3 py-1.5 rounded-2xl text-xs font-bold border-2 bg-sky-50 border-sky-300 text-sky-800 flex items-center gap-1';
+        txt.textContent = '四邊長度：開';
+      } else {
+        btn.className = 'farm-btn px-3 py-1.5 rounded-2xl text-xs font-bold border-2 bg-slate-50 border-slate-300 text-slate-600 flex items-center gap-1';
+        txt.textContent = '四邊長度：關';
+      }
+      renderM1();
+    }
+
+    // 預埋「4M2 面積」伏筆：顯示菜園可種作物格數
+    function toggleM1CropCount() {
+      SoundFX.click();
+      M1.showCropCount = !M1.showCropCount;
+      const btn = document.getElementById('btn-toggle-crops');
+      const txt = document.getElementById('crops-toggle-text');
+      const grid = document.getElementById('m1-kpi-grid');
+      const kpi = document.getElementById('m1-crop-kpi');
+      const th = document.getElementById('m1-th-crops');
+
+      if (M1.showCropCount) {
+        btn.className = 'farm-btn px-3 py-1.5 rounded-2xl text-xs font-bold border-2 bg-lime-100 border-lime-400 text-lime-900 flex items-center gap-1';
+        txt.textContent = '顯示草地格數：開';
+        grid.className = 'grid grid-cols-4 gap-2 mb-2.5';
+        kpi.classList.remove('hidden');
+        th.classList.remove('hidden');
+      } else {
+        btn.className = 'farm-btn px-3 py-1.5 rounded-2xl text-xs font-bold border-2 bg-slate-50 border-slate-300 text-slate-600 flex items-center gap-1';
+        txt.textContent = '顯示草地格數：關';
+        grid.className = 'grid grid-cols-3 gap-2 mb-2.5';
+        kpi.classList.add('hidden');
+        th.classList.add('hidden');
+      }
+      renderM1();
+      renderM1Table();
+    }
+
+    function adjustM1Size(dw, dh) {
+      Patrol.stop();
+      const maxW = M1.gridCols - M1.originX;
+      const maxH = M1.gridRows - M1.originY;
+      const nw = Math.max(1, Math.min(maxW, M1.rectW + dw));
+      const nh = Math.max(1, Math.min(maxH, M1.rectH + dh));
+      if (nw !== M1.rectW || nh !== M1.rectH) {
+        M1.rectW = nw;
+        M1.rectH = nh;
+        SoundFX.tick();
+        renderM1();
+        if ((M1.rectW + M1.rectH) * 2 === M1.targetPerimeter) tryRecordM1(false);
+      }
+    }
+
+    function tryRecordM1(manual = false) {
+      const p = (M1.rectW + M1.rectH) * 2;
+      if (p !== M1.targetPerimeter) {
+        if (manual) {
+          SoundFX.warn();
+          showToast(`目前周界是 ${p} m，需要剛好等於 ${M1.targetPerimeter} m 才能收錄喔！`, 'warn');
+        }
+        return;
+      }
+      const len = Math.max(M1.rectW, M1.rectH);
+      const wid = Math.min(M1.rectW, M1.rectH);
+      const list = M1.records[M1.targetPerimeter];
+      if (list.some(item => item.len === len && item.wid === wid)) {
+        if (manual) {
+          SoundFX.click();
+          showToast(`這一款與「長 ${len} m × 闊 ${wid} m」形狀相同（已收錄），試試圍出新款式！`, 'info');
+        }
+        return;
+      }
+      list.push({ len, wid });
+      list.sort((a, b) => b.len - a.len);
+      SoundFX.success();
+      renderM1Table();
+
+      const totalNeed = getM1MaxUniqueCount(M1.targetPerimeter);
+      const shapeTxt = len === wid ? '正方形' : '長方形';
+      showToast(`🎉 收錄第 ${list.length} 款：${len} m × ${wid} m（${shapeTxt}）！`, 'success');
+
+      if (list.length === totalNeed && !M1.celebrated[M1.targetPerimeter]) {
+        M1.celebrated[M1.targetPerimeter] = true;
+        setTimeout(() => {
+          if (M1.targetPerimeter === 24) {
+            openCelebrationModal(
+              '🌟',
+              '恭喜集齊全部 6 款 24 m 菜園！',
+              '試試開啟上方「🌱 顯示草地格數」，比較 11 m × 1 m（11 格）和 6 m × 6 m（36 格）——周界完全一樣，空間大小卻相差超過 3 倍！',
+              '💡 <strong>數學規律大發現：</strong><br>所有組合的「長 + 闊」都等於 <strong>12 m</strong>（剛好是 24 m ÷ 2）。<br>👉 <strong>長 + 闊 = 周界 ÷ 2</strong>'
+            );
+          } else {
+            openCelebrationModal(
+              '🏆',
+              '進階挑戰 30 m 全部完成！',
+              '太厲害了！你已集齊全部 7 款周界為 30 m 的長方形菜園！',
+              '🤔 <strong>思考站：</strong><br>為什麼 30 m 圍不出整數邊長的正方形？<br>👉 因為 <strong>30 ÷ 2 = 15</strong>，15 是單數，無法平分成兩個相等的整數！'
+            );
+          }
+        }, 420);
+      }
+    }
+
+    function previewM1Design(len, wid) {
+      Patrol.stop();
+      SoundFX.click();
+      M1.rectW = len;
+      M1.rectH = wid;
+      renderM1();
+      showToast(`草地展示：長 ${len} m × 闊 ${wid} m（周界 ${(len + wid) * 2} m，共 ${len * wid} 格）`, 'info');
+    }
+
+    function resetM1Records() {
+      SoundFX.click();
+      M1.records[M1.targetPerimeter] = [];
+      M1.celebrated[M1.targetPerimeter] = false;
+      renderM1Table();
+      showToast(`已清空 ${M1.targetPerimeter} m 設計圖鑑`, 'info');
+    }
+
+    function renderM1Table() {
+      const list = M1.records[M1.targetPerimeter];
+      const totalNeed = getM1MaxUniqueCount(M1.targetPerimeter);
+      const tbody = document.getElementById('m1-table-body');
+      document.getElementById('m1-progress-text').textContent = `${list.length} / ${totalNeed} 款`;
+      document.getElementById('m1-progress-bar').style.width = `${(list.length / totalNeed) * 100}%`;
+
+      tbody.innerHTML = '';
+      for (let i = 0; i < totalNeed; i++) {
+        const item = list[i];
+        const tr = document.createElement('tr');
+        const cropTd = M1.showCropCount
+          ? `<td class="py-2 px-1 text-lime-800 bg-lime-50/60 tabular-nums">${item ? `${item.len * item.wid} 格` : '—'}</td>`
+          : '';
+
+        if (item) {
+          const isSq = item.len === item.wid;
+          tr.className = 'hover:bg-amber-50 cursor-pointer transition-colors';
+          tr.onclick = () => previewM1Design(item.len, item.wid);
+          tr.innerHTML = `
+            <td class="py-2 px-1 text-slate-400 text-xs">#${i + 1}</td>
+            <td class="py-2 px-1 text-sky-800 tabular-nums">${item.len} m</td>
+            <td class="py-2 px-1 text-amber-800 tabular-nums">${item.wid} m</td>
+            <td class="py-2 px-1 text-emerald-700 bg-emerald-50/60 font-black tabular-nums">${item.len + item.wid} m</td>
+            ${cropTd}
+            <td class="py-2 px-1">
+              ${isSq
+                ? '<span class="px-2 py-0.5 rounded-full text-[11px] bg-amber-100 text-amber-800 border border-amber-300">⭐正方形</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-[11px] bg-slate-100 text-slate-600">長方形</span>'}
+            </td>`;
+        } else {
+          tr.className = 'text-slate-300';
+          tr.innerHTML = `
+            <td class="py-2 px-1 text-xs">#${i + 1}</td>
+            <td class="py-2 px-1">—</td>
+            <td class="py-2 px-1">—</td>
+            <td class="py-2 px-1 bg-slate-50/50">?</td>
+            ${cropTd}
+            <td class="py-2 px-1 text-[11px]">待發現</td>`;
+        }
+        tbody.appendChild(tr);
+      }
+
+      const half = M1.targetPerimeter / 2;
+      const dText = document.getElementById('m1-discovery-text');
+      if (list.length === 0) {
+        dText.innerHTML = `拖曳橙色木柱令周界等於 <strong class="text-emerald-700">${M1.targetPerimeter} m</strong> 便會自動收錄！快來發掘「長 + 闊」的秘密。`;
+      } else if (list.length < totalNeed) {
+        dText.innerHTML = `已找到 <strong>${list.length}</strong> 款！留意每款「長 + 闊」是否都等於 <strong class="text-emerald-700">${half} m</strong>？還有 ${totalNeed - list.length} 款等你找出！`;
+      } else {
+        dText.innerHTML = `全部 ${totalNeed} 款的「長 + 闊」都是 <strong class="text-emerald-700">${half} m</strong>（周界的一半）。點選最細長和最方正的兩款比較看看吧！`;
+      }
+    }
+
+    function getM1Layout() {
+      const svgW = 600, svgH = 500;
+      const pad = 34;
+      const cell = Math.min((svgW - pad * 2) / M1.gridCols, (svgH - pad * 2) / M1.gridRows);
+      const offsetX = (svgW - cell * M1.gridCols) / 2;
+      const offsetY = (svgH - cell * M1.gridRows) / 2;
+      return { svgW, svgH, cell, offsetX, offsetY };
+    }
+
+    function renderM1() {
+      const svg = document.getElementById('m1-svg');
+      svg.innerHTML = '';
+      const { cell, offsetX, offsetY } = getM1Layout();
+      const len = Math.max(M1.rectW, M1.rectH);
+      const wid = Math.min(M1.rectW, M1.rectH);
+      const perim = (M1.rectW + M1.rectH) * 2;
+      const isMatch = perim === M1.targetPerimeter;
+
+      document.getElementById('m1-live-len').textContent = `${len} m`;
+      document.getElementById('m1-live-wid').textContent = `${wid} m`;
+      document.getElementById('m1-live-perim').textContent = `${perim} m`;
+      document.getElementById('m1-live-crops').textContent = `${len * wid} 格`;
+      document.getElementById('m1-ctrl-w').textContent = M1.rectW;
+      document.getElementById('m1-ctrl-h').textContent = M1.rectH;
+
+      const pBox = document.getElementById('m1-perim-box');
+      const pVal = document.getElementById('m1-live-perim');
+      if (isMatch) {
+        pBox.className = 'bg-emerald-100 border-2 border-emerald-500 rounded-2xl py-1.5 px-2 text-center shadow-sm';
+        pVal.className = 'text-lg sm:text-2xl font-black text-emerald-700 tabular-nums';
+      } else if (perim > M1.targetPerimeter) {
+        pBox.className = 'bg-rose-50 border-2 border-rose-300 rounded-2xl py-1.5 px-2 text-center';
+        pVal.className = 'text-lg sm:text-2xl font-black text-rose-600 tabular-nums';
+      } else {
+        pBox.className = 'bg-slate-50 border-2 border-slate-200 rounded-2xl py-1.5 px-2 text-center';
+        pVal.className = 'text-lg sm:text-2xl font-black text-slate-800 tabular-nums';
+      }
+
+      // 1. 草地棋盤方格
+      for (let r = 0; r < M1.gridRows; r++) {
+        for (let c = 0; c < M1.gridCols; c++) {
+          svg.appendChild(createSvgEl('rect', {
+            x: offsetX + c * cell,
+            y: offsetY + r * cell,
+            width: cell, height: cell,
+            fill: (r + c) % 2 === 0 ? '#dcfce7' : '#bbf7d0',
+            stroke: '#86efac', 'stroke-width': 0.8
+          }));
+        }
+      }
+
+      svg.appendChild(createSvgEl('text', {
+        x: offsetX + M1.gridCols * cell,
+        y: offsetY + M1.gridRows * cell + 20,
+        'text-anchor': 'end', fill: '#15803d', 'font-size': '12.5', 'font-weight': '700'
+      }, '每格邊長 = 1 m'));
+
+      // 2. 菜園區域與作物
+      const rx = offsetX + M1.originX * cell;
+      const ry = offsetY + M1.originY * cell;
+      const rw = M1.rectW * cell;
+      const rh = M1.rectH * cell;
+
+      svg.appendChild(createSvgEl('rect', {
+        x: rx, y: ry, width: rw, height: rh, rx: 4,
+        fill: isMatch ? '#86efac' : '#fde68a',
+        'fill-opacity': isMatch ? '0.7' : '0.45'
+      }));
+
+      const cropG = createSvgEl('g', { 'pointer-events': 'none' });
+      const crops = ['🥕', '🥬', '🌻', '🍓'];
+      const fSize = Math.max(11, Math.min(19, cell * 0.54));
+      for (let r = 0; r < M1.rectH; r++) {
+        for (let c = 0; c < M1.rectW; c++) {
+          cropG.appendChild(createSvgEl('text', {
+            x: rx + (c + 0.5) * cell,
+            y: ry + (r + 0.56) * cell,
+            'text-anchor': 'middle', 'dominant-baseline': 'middle',
+            'font-size': fSize, opacity: '0.84'
+          }, crops[(r + c) % crops.length]));
+        }
+      }
+      svg.appendChild(cropG);
+
+      // 3. 木圍欄邊框
+      svg.appendChild(createSvgEl('rect', {
+        x: rx, y: ry, width: rw, height: rh, fill: 'none',
+        stroke: isMatch ? '#15803d' : '#b45309',
+        'stroke-width': 9, 'stroke-linejoin': 'round'
+      }));
+      svg.appendChild(createSvgEl('rect', {
+        x: rx, y: ry, width: rw, height: rh, fill: 'none',
+        stroke: isMatch ? '#4ade80' : '#fbbf24',
+        'stroke-width': 3.5, 'stroke-dasharray': '10 6', 'stroke-linejoin': 'round'
+      }));
+
+      // 木柱
+      [[rx, ry], [rx + rw, ry], [rx, ry + rh]].forEach(([cx, cy]) => {
+        svg.appendChild(createSvgEl('circle', {
+          cx, cy, r: 7, fill: '#78350f', stroke: '#fef3c7', 'stroke-width': 2.5
+        }));
+      });
+
+      // 4. 邊長膠囊標籤
+      const drawPill = (cx, cy, text, bg) => {
+        const g = createSvgEl('g', { 'pointer-events': 'none' });
+        const w = text.length > 4 ? 62 : 50;
+        g.appendChild(createSvgEl('rect', {
+          x: cx - w / 2, y: cy - 12, width: w, height: 24, rx: 12,
+          fill: bg, stroke: '#ffffff', 'stroke-width': 2
+        }));
+        g.appendChild(createSvgEl('text', {
+          x: cx, y: cy + 1, 'text-anchor': 'middle', 'dominant-baseline': 'middle',
+          fill: '#ffffff', 'font-size': '13.5', 'font-weight': '900'
+        }, text));
+        svg.appendChild(g);
+      };
+      drawPill(rx + rw / 2, ry - 17, `${M1.rectW} m`, '#0284c7');
+      drawPill(rx - 25, ry + rh / 2, `${M1.rectH} m`, '#d97706');
+      if (M1.showAllSides) {
+        drawPill(rx + rw / 2, ry + rh + 18, `${M1.rectW} m`, '#0284c7');
+        drawPill(rx + rw + 26, ry + rh / 2, `${M1.rectH} m`, '#d97706');
+      }
+
+      // 5. 可拖曳右邊與底邊透明感應條
+      const rightHit = createSvgEl('line', {
+        x1: rx + rw, y1: ry + 14, x2: rx + rw, y2: ry + rh - 14,
+        stroke: 'transparent', 'stroke-width': 28, style: 'cursor: ew-resize;'
+      });
+      rightHit.addEventListener('pointerdown', e => startM1Drag(e, 'right'));
+      svg.appendChild(rightHit);
+
+      const bottomHit = createSvgEl('line', {
+        x1: rx + 14, y1: ry + rh, x2: rx + rw - 14, y2: ry + rh,
+        stroke: 'transparent', 'stroke-width': 28, style: 'cursor: ns-resize;'
+      });
+      bottomHit.addEventListener('pointerdown', e => startM1Drag(e, 'bottom'));
+      svg.appendChild(bottomHit);
+
+      // 6. 右下角大型橙色木柱手柄
+      const hG = createSvgEl('g', {
+        class: M1.isDragging ? '' : 'handle-pulse',
+        style: 'cursor: nwse-resize;'
+      });
+      hG.appendChild(createSvgEl('circle', { cx: rx + rw, cy: ry + rh, r: 28, fill: 'transparent' }));
+      hG.appendChild(createSvgEl('circle', { cx: rx + rw, cy: ry + rh, r: 17, fill: '#f97316', 'fill-opacity': '0.28' }));
+      hG.appendChild(createSvgEl('circle', { cx: rx + rw, cy: ry + rh, r: 13, fill: '#f97316', stroke: '#ffffff', 'stroke-width': 3 }));
+      hG.appendChild(createSvgEl('text', {
+        x: rx + rw, y: ry + rh + 1, 'text-anchor': 'middle', 'dominant-baseline': 'middle',
+        fill: '#ffffff', 'font-size': '12', 'font-weight': '900', 'pointer-events': 'none'
+      }, '⤡'));
+      hG.addEventListener('pointerdown', e => startM1Drag(e, 'corner'));
+      svg.appendChild(hG);
+
+      // 7. 符合目標周界時的綠徽章
+      if (isMatch) {
+        const bx = offsetX + M1.gridCols * cell - 82;
+        const by = offsetY + 17;
+        const bg = createSvgEl('g', { 'pointer-events': 'none' });
+        bg.appendChild(createSvgEl('rect', {
+          x: bx - 74, y: by - 13, width: 148, height: 26, rx: 13,
+          fill: '#16a34a', stroke: '#ffffff', 'stroke-width': 2
+        }));
+        bg.appendChild(createSvgEl('text', {
+          x: bx, y: by + 1, 'text-anchor': 'middle', 'dominant-baseline': 'middle',
+          fill: '#ffffff', 'font-size': '12.5', 'font-weight': '900'
+        }, `✅ 周界剛好 ${M1.targetPerimeter} m！`));
+        svg.appendChild(bg);
+      }
+    }
+
+    function startM1Patrol() {
+      const { cell, offsetX, offsetY } = getM1Layout();
+      const rx = offsetX + M1.originX * cell;
+      const ry = offsetY + M1.originY * cell;
+      const rw = M1.rectW * cell;
+      const rh = M1.rectH * cell;
+      const edges = [
+        { x1: rx, y1: ry, x2: rx + rw, y2: ry, len: M1.rectW },
+        { x1: rx + rw, y1: ry, x2: rx + rw, y2: ry + rh, len: M1.rectH },
+        { x1: rx + rw, y1: ry + rh, x2: rx, y2: ry + rh, len: M1.rectW },
+        { x1: rx, y1: ry + rh, x2: rx, y2: ry, len: M1.rectH }
+      ];
+      Patrol.run('m1-svg', 'm1-patrol-hud', 'm1-patrol-text', edges, (M1.rectW + M1.rectH) * 2);
+    }
+
+    function startM1Drag(e, mode) {
+      e.preventDefault();
+      Patrol.stop();
+      const svg = document.getElementById('m1-svg');
+      M1.isDragging = true;
+      try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+
+      const onMove = (ev) => {
+        if (!M1.isDragging) return;
+        const pt = clientToSvgPoint(svg, ev.clientX, ev.clientY);
+        const { cell, offsetX, offsetY } = getM1Layout();
+        const maxW = M1.gridCols - M1.originX;
+        const maxH = M1.gridRows - M1.originY;
+        let nw = M1.rectW, nh = M1.rectH;
+
+        if (mode === 'corner' || mode === 'right') {
+          nw = Math.max(1, Math.min(maxW, Math.round((pt.x - offsetX) / cell) - M1.originX));
+        }
+        if (mode === 'corner' || mode === 'bottom') {
+          nh = Math.max(1, Math.min(maxH, Math.round((pt.y - offsetY) / cell) - M1.originY));
+        }
+        if (nw !== M1.rectW || nh !== M1.rectH) {
+          M1.rectW = nw; M1.rectH = nh;
+          SoundFX.tick();
+          renderM1();
+        }
+      };
+
+      const onUp = (ev) => {
+        M1.isDragging = false;
+        svg.removeEventListener('pointermove', onMove);
+        svg.removeEventListener('pointerup', onUp);
+        svg.removeEventListener('pointercancel', onUp);
+        try { svg.releasePointerCapture(ev.pointerId); } catch (_) {}
+        renderM1();
+        if ((M1.rectW + M1.rectH) * 2 === M1.targetPerimeter) tryRecordM1(false);
+      };
+
+      svg.addEventListener('pointermove', onMove);
+      svg.addEventListener('pointerup', onUp);
+      svg.addEventListener('pointercancel', onUp);
+    }
+
+    /* =========================================================================
+       4. 模組一附設：「知周界求闊」逆運算快測（對應活動一討論問題 3）
+       ========================================================================= */
+    const ReverseQuiz = {
+      streak: 0,
+      current: null,
+      answered: false
+    };
+
+    function openReverseQuizModal() {
+      SoundFX.click();
+      document.getElementById('reverse-quiz-modal').classList.remove('hidden');
+      nextReverseQuestion();
+    }
+    function closeReverseQuizModal() {
+      SoundFX.click();
+      document.getElementById('reverse-quiz-modal').classList.add('hidden');
+    }
+
+    function nextReverseQuestion() {
+      ReverseQuiz.answered = false;
+      const bank = [
+        { p: 24, len: 9, wid: 3 },
+        { p: 24, len: 10, wid: 2 },
+        { p: 24, len: 7, wid: 5 },
+        { p: 30, len: 11, wid: 4 },
+        { p: 30, len: 9, wid: 6 },
+        { p: 20, len: 7, wid: 3 },
+        { p: 28, len: 9, wid: 5 }
+      ];
+      const q = bank[Math.floor(Math.random() * bank.length)];
+      ReverseQuiz.current = q;
+
+      document.getElementById('rq-question').textContent =
+        `一個長方形菜園的周界是 ${q.p} m，長是 ${q.len} m，它的闊是多少 m？`;
+      document.getElementById('rq-feedback').classList.add('hidden');
+
+      // 構造含典型迷思（24 - 9 = 15）的干擾項
+      const rawOptions = new Set([q.wid]);
+      const distractors = [q.p - q.len, q.wid + 2, Math.max(1, q.wid - 1), q.p / 2];
+      for (const d of distractors) {
+        if (rawOptions.size < 4 && d > 0) rawOptions.add(d);
+      }
+      const options = Array.from(rawOptions).sort((a, b) => a - b);
+
+      const box = document.getElementById('rq-options');
+      box.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'farm-btn bg-white hover:bg-purple-50 border-2 border-purple-200 rounded-2xl py-3 font-black text-lg text-purple-900 shadow-sm tabular-nums';
+        btn.textContent = `${opt} m`;
+        btn.onclick = () => checkReverseAnswer(opt, btn);
+        box.appendChild(btn);
+      });
+    }
+
+    function checkReverseAnswer(chosen, btn) {
+      if (ReverseQuiz.answered) return;
+      const q = ReverseQuiz.current;
+      const fb = document.getElementById('rq-feedback');
+      const half = q.p / 2;
+
+      if (chosen === q.wid) {
+        ReverseQuiz.answered = true;
+        ReverseQuiz.streak++;
+        SoundFX.success();
+        btn.className = 'farm-btn bg-emerald-500 border-2 border-emerald-600 rounded-2xl py-3 font-black text-lg text-white shadow tabular-nums';
+        fb.className = 'p-3 rounded-2xl border-2 bg-emerald-50 border-emerald-400 text-emerald-900 text-xs sm:text-sm font-bold mb-3 pop-in';
+        fb.innerHTML = `✅ 答對了！先求「長 + 闊」= ${q.p} ÷ 2 = <strong>${half} m</strong>，再減去長 ${q.len} m → ${half} − ${q.len} = <strong>${q.wid} m</strong>！`;
+        fb.classList.remove('hidden');
+
+        // 同步在草地上展示該長方形（若在 12×12 範圍內）
+        if (q.len <= M1.gridCols - 1 && q.wid <= M1.gridRows - 1) {
+          M1.rectW = q.len;
+          M1.rectH = q.wid;
+          renderM1();
+        }
+      } else {
+        ReverseQuiz.streak = 0;
+        SoundFX.warn();
+        btn.className = 'farm-btn bg-rose-100 border-2 border-rose-400 rounded-2xl py-3 font-black text-lg text-rose-700 tabular-nums';
+        fb.className = 'p-3 rounded-2xl border-2 bg-rose-50 border-rose-300 text-rose-800 text-xs sm:text-sm font-bold mb-3 pop-in';
+        if (chosen === q.p - q.len) {
+          fb.innerHTML = `🚨 小心！不能直接用周界減去一條長喔！請先把周界 <strong>${q.p} ÷ 2 = ${half} m</strong>（一長加一闊），再減去 ${q.len} m！`;
+        } else {
+          fb.innerHTML = `💡 再試試看！先把周界 <strong>${q.p} ÷ 2 = ${half} m</strong>，再想想 ${q.len} + ? = ${half}。`;
+        }
+        fb.classList.remove('hidden');
+      }
+      document.getElementById('rq-score').textContent = `連續答對：${ReverseQuiz.streak} 題`;
+    }
+
+    /* =========================================================================
+       5. 模組二：移邊魔法工作坊（雙向移邊 ＋ 算式策略卡 ＋ 5 關卡 ＋ 小狗巡邏）
+       ========================================================================= */
+    const M2 = {
+      currentLevel: 1,
+      solvedLevels: { 1: false, 2: false, 3: false, 4: false, 5: false },
+      inputStr: '',
+      levels: {},
+      animatingIds: new Set(),
+      selectedFormulaIdx: null,
+      draggingSegId: null
+    };
+
+    // 建構標準 4 關卡 + 第 5 關自創題目
+    function buildM2Levels() {
+      // 關卡 1：L 型（10 m × 8 m = 36 m）
+      M2.levels[1] = {
+        id: 1,
+        title: '關卡 1：L 型菜園（初階）',
+        desc: '把兩條彩色邊線向外拖曳或輕點；移出去後也可再拖回來，驗證「長度不變」！',
+        totalL: 10, totalW: 8, answer: 36,
+        outerBoxFormula: '(10 + 8) × 2 = 36 m',
+        solutionNote: '把水平與垂直內邊平移到外框後，剛好拼出 10 m × 8 m 的完整長方形！',
+        polygon: [[0,0], [4,0], [4,3], [10,3], [10,8], [0,8]],
+        fixedOuterEdges: [
+          { x1: 0, y1: 0, x2: 4, y2: 0 },
+          { x1: 10, y1: 3, x2: 10, y2: 8 },
+          { x1: 10, y1: 8, x2: 0, y2: 8 },
+          { x1: 0, y1: 8, x2: 0, y2: 0 }
+        ],
+        shiftEdges: [
+          { id: 'l1-h', axis: 'h', dir: -1, x1: 4, y1: 3, x2: 10, y2: 3, tx1: 4, ty1: 0, tx2: 10, ty2: 0, color: '#0284c7', progress: 0 },
+          { id: 'l1-v', axis: 'v', dir: 1,  x1: 4, y1: 0, x2: 4,  y2: 3, tx1: 10, ty1: 0, tx2: 10, ty2: 3, color: '#f97316', progress: 0 }
+        ],
+        trapEdges: [],
+        labels: [
+          { x: 5, y: 8, side: 'bottom', text: '10 m' },
+          { x: 0, y: 4, side: 'left', text: '8 m' }
+        ],
+        formulas: [
+          { text: '10 + 8', correct: false, hint: '這只算了一條長加一條闊，長方形共有四條邊，記得 × 2 喔！' },
+          { text: '(10 + 8) × 2', correct: true, hint: '完全正確！移邊後剛好拼成完整的 10 m × 8 m 長方形！' },
+          { text: '10 × 8', correct: false, hint: '長 × 闊算出來的是「面積」，不是周界喔！' }
+        ]
+      };
+
+      // 關卡 2：三層階梯型（12 m × 9 m = 42 m）
+      M2.levels[2] = {
+        id: 2,
+        title: '關卡 2：三層階梯型菜園（中階）',
+        desc: '中間樓梯沒有標示長度，把它們逐一移到外框，看看會拼出什麼圖形！',
+        totalL: 12, totalW: 9, answer: 42,
+        outerBoxFormula: '(12 + 9) × 2 = 42 m',
+        solutionNote: '三段水平短邊向上移合成 12 m，三段垂直短邊向右移合成 9 m，所以不需知道每級樓梯的長度！',
+        polygon: [[0,0], [3,0], [3,2], [6,2], [6,4], [9,4], [9,6], [12,6], [12,9], [0,9]],
+        fixedOuterEdges: [
+          { x1: 0, y1: 0, x2: 3, y2: 0 },
+          { x1: 12, y1: 6, x2: 12, y2: 9 },
+          { x1: 12, y1: 9, x2: 0, y2: 9 },
+          { x1: 0, y1: 9, x2: 0, y2: 0 }
+        ],
+        shiftEdges: [
+          { id: 'l2-h1', axis: 'h', dir: -1, x1: 3, y1: 2, x2: 6,  y2: 2, tx1: 3, ty1: 0, tx2: 6,  ty2: 0, color: '#0284c7', progress: 0 },
+          { id: 'l2-h2', axis: 'h', dir: -1, x1: 6, y1: 4, x2: 9,  y2: 4, tx1: 6, ty1: 0, tx2: 9,  ty2: 0, color: '#0ea5e9', progress: 0 },
+          { id: 'l2-h3', axis: 'h', dir: -1, x1: 9, y1: 6, x2: 12, y2: 6, tx1: 9, ty1: 0, tx2: 12, ty2: 0, color: '#2563eb', progress: 0 },
+          { id: 'l2-v1', axis: 'v', dir: 1,  x1: 3, y1: 0, x2: 3,  y2: 2, tx1: 12, ty1: 0, tx2: 12, ty2: 2, color: '#f97316', progress: 0 },
+          { id: 'l2-v2', axis: 'v', dir: 1,  x1: 6, y1: 2, x2: 6,  y2: 4, tx1: 12, ty1: 2, tx2: 12, ty2: 4, color: '#ea580c', progress: 0 },
+          { id: 'l2-v3', axis: 'v', dir: 1,  x1: 9, y1: 4, x2: 9,  y2: 6, tx1: 12, ty1: 4, tx2: 12, ty2: 6, color: '#d97706', progress: 0 }
+        ],
+        trapEdges: [],
+        labels: [
+          { x: 6, y: 9, side: 'bottom', text: '12 m' },
+          { x: 0, y: 4.5, side: 'left', text: '9 m' }
+        ],
+        formulas: [
+          { text: '(12 + 9) × 2', correct: true, hint: '太棒了！全部階梯移邊後剛好拼成 12 m × 9 m 的大長方形！' },
+          { text: '12 + 9 + 12', correct: false, hint: '數一數大長方形的四條外邊：要有兩條 12 m 和兩條 9 m 喔！' },
+          { text: '12 × 9', correct: false, hint: '小心別把周界和面積搞混，周界要把四邊長度加起來！' }
+        ]
+      };
+
+      // 關卡 3：上方凹字型陷阱（12 m × 8 m，凹槽深 3 m → 46 m）
+      M2.levels[3] = {
+        id: 3,
+        title: '關卡 3：上方凹字型菜園（進階陷阱）',
+        desc: '把凹槽底部的藍色邊線向上平移後，檢查有沒有剩下「沒移走」的紅色邊！',
+        totalL: 12, totalW: 8, trapDepth: 3, answer: 46,
+        outerBoxFormula: '(12 + 8) × 2 + 3 × 2 = 40 + 6 = 46 m',
+        solutionNote: '外圍大長方形周界是 40 m，再加上左右兩條各 3 m 的紅色內壁邊（3 × 2 = 6 m），總周界是 46 m！',
+        polygon: [[0,0], [4,0], [4,3], [8,3], [8,0], [12,0], [12,8], [0,8]],
+        fixedOuterEdges: [
+          { x1: 0, y1: 0, x2: 4, y2: 0 },
+          { x1: 8, y1: 0, x2: 12, y2: 0 },
+          { x1: 12, y1: 0, x2: 12, y2: 8 },
+          { x1: 12, y1: 8, x2: 0, y2: 8 },
+          { x1: 0, y1: 8, x2: 0, y2: 0 }
+        ],
+        shiftEdges: [
+          { id: 'l3-h', axis: 'h', dir: -1, x1: 4, y1: 3, x2: 8, y2: 3, tx1: 4, ty1: 0, tx2: 8, ty2: 0, color: '#0284c7', progress: 0 }
+        ],
+        trapEdges: [
+          { id: 'l3-t1', x1: 4, y1: 0, x2: 4, y2: 3, labelSide: 'left', text: '3 m' },
+          { id: 'l3-t2', x1: 8, y1: 0, x2: 8, y2: 3, labelSide: 'right', text: '3 m' }
+        ],
+        labels: [
+          { x: 6, y: 8, side: 'bottom', text: '12 m' },
+          { x: 0, y: 4, side: 'left', text: '8 m' }
+        ],
+        formulas: [
+          { text: '(12 + 8) × 2', correct: false, hint: '🚨 落入陷阱了！這只算了外圍長方形，漏了兩條紅色的 3 m 內壁邊！' },
+          { text: '(12 + 8) × 2 + 3', correct: false, hint: '🧐 差一條喔！凹槽左右兩邊一共有「兩條」3 m 的內壁邊！' },
+          { text: '(12 + 8) × 2 + 3 × 2', correct: true, hint: '🎯 識破陷阱！大長方形周界再加上兩條 3 m 內壁邊就對了！' }
+        ]
+      };
+
+      // 關卡 4：側邊凹字型遷移挑戰（12 m × 8 m，右側凹槽深 2 m → 44 m）
+      M2.levels[4] = {
+        id: 4,
+        title: '關卡 4：側邊凹字型菜園（概念遷移）',
+        desc: '凹槽轉到了右邊！先把橙色邊線向右平移，再看看今次剩下哪兩條內壁邊？',
+        totalL: 12, totalW: 8, trapDepth: 2, answer: 44,
+        outerBoxFormula: '(12 + 8) × 2 + 2 × 2 = 40 + 4 = 44 m',
+        solutionNote: '無論凹槽在上方還是側邊，移邊成大長方形後，都別忘記加上沒被移走的兩條 2 m 紅色內壁邊！',
+        polygon: [[0,0], [12,0], [12,2], [10,2], [10,6], [12,6], [12,8], [0,8]],
+        fixedOuterEdges: [
+          { x1: 0, y1: 0, x2: 12, y2: 0 },
+          { x1: 12, y1: 0, x2: 12, y2: 2 },
+          { x1: 12, y1: 6, x2: 12, y2: 8 },
+          { x1: 12, y1: 8, x2: 0, y2: 8 },
+          { x1: 0, y1: 8, x2: 0, y2: 0 }
+        ],
+        shiftEdges: [
+          { id: 'l4-v', axis: 'v', dir: 1, x1: 10, y1: 2, x2: 10, y2: 6, tx1: 12, ty1: 2, tx2: 12, ty2: 6, color: '#f97316', progress: 0 }
+        ],
+        trapEdges: [
+          { id: 'l4-t1', x1: 10, y1: 2, x2: 12, y2: 2, labelSide: 'top', text: '2 m' },
+          { id: 'l4-t2', x1: 10, y1: 6, x2: 12, y2: 6, labelSide: 'bottom', text: '2 m' }
+        ],
+        labels: [
+          { x: 6, y: 8, side: 'bottom', text: '12 m' },
+          { x: 0, y: 4, side: 'left', text: '8 m' }
+        ],
+        formulas: [
+          { text: '(12 + 8) × 2 + 2 × 2', correct: true, hint: '🌟 舉一反三成功！大長方形周界再加兩條 2 m 橫向內壁邊！' },
+          { text: '(12 + 8) × 2', correct: false, hint: '🚨 側邊凹槽也有兩條 2 m 的紅色內壁邊還沒算進去喔！' },
+          { text: '(12 + 8) × 2 − 2 × 2', correct: false, hint: '小狗巡邏時要多走進凹槽再走出來，周界是變「長」了，要用加法！' }
+        ]
+      };
+
+      generateCustomLevel(false);
+    }
+
+    function onCustomShapeChange() {
+      const shape = document.getElementById('custom-shape').value;
+      const lbl = document.getElementById('custom-param-label');
+      const sel = document.getElementById('custom-param');
+      if (shape === 'stair') {
+        lbl.textContent = '級數：';
+        sel.innerHTML = '<option value="2">2 級</option><option value="3" selected>3 級</option><option value="4">4 級</option>';
+      } else {
+        lbl.textContent = '凹槽深：';
+        sel.innerHTML = '<option value="1">1 m</option><option value="2" selected>2 m</option><option value="3">3 m</option>';
+      }
+      generateCustomLevel(true);
+    }
+
+    // 關卡 5：自創「階梯型」或「凹字型」（供教師電子白板即場出題或學生延伸）
+    function generateCustomLevel(shouldRender = true) {
+      const shape = document.getElementById('custom-shape')?.value || 'stair';
+      const L = parseInt(document.getElementById('custom-L')?.value || '10', 10);
+      const W = parseInt(document.getElementById('custom-W')?.value || '8', 10);
+      let param = parseInt(document.getElementById('custom-param')?.value || '3', 10);
+
+      if (shape === 'stair') {
+        const steps = Math.min(param, Math.min(L, W) - 1);
+        const randCuts = (total, n) => {
+          const s = new Set();
+          let guard = 0;
+          while (s.size < n && guard < 200) {
+            s.add(1 + Math.floor(Math.random() * (total - 1)));
+            guard++;
+          }
+          return Array.from(s).sort((a, b) => a - b);
+        };
+        const xCuts = randCuts(L, steps);
+        const yCuts = randCuts(W, steps);
+        const polygon = [[0,0], [xCuts[0], 0]];
+        const shiftEdges = [];
+        const hc = ['#0284c7', '#0ea5e9', '#2563eb', '#0891b2'];
+        const vc = ['#f97316', '#ea580c', '#d97706', '#f59e0b'];
+
+        for (let i = 0; i < steps; i++) {
+          const xc = xCuts[i];
+          const yp = i === 0 ? 0 : yCuts[i - 1];
+          const yc = yCuts[i];
+          const xn = i === steps - 1 ? L : xCuts[i + 1];
+          polygon.push([xc, yc], [xn, yc]);
+          shiftEdges.push({ id: `cs-v-${i}`, axis: 'v', dir: 1, x1: xc, y1: yp, x2: xc, y2: yc, tx1: L, ty1: yp, tx2: L, ty2: yc, color: vc[i % 4], progress: 0 });
+          shiftEdges.push({ id: `cs-h-${i}`, axis: 'h', dir: -1, x1: xc, y1: yc, x2: xn, y2: yc, tx1: xc, ty1: 0, tx2: xn, ty2: 0, color: hc[i % 4], progress: 0 });
+        }
+        polygon.push([L, W], [0, W]);
+        const ans = (L + W) * 2;
+        M2.levels[5] = {
+          id: 5,
+          title: `自創挑戰：${steps} 級階梯菜園`,
+          desc: '自創階梯也可隨時滑動移邊，或按「🐶 巡邏量周界」驗證答案！',
+          totalL: L, totalW: W, answer: ans,
+          outerBoxFormula: `(${L} + ${W}) × 2 = ${ans} m`,
+          solutionNote: `無論階梯如何改變，平移後都剛好等於 ${L} m × ${W} m 長方形的周界！`,
+          polygon,
+          fixedOuterEdges: [
+            { x1: 0, y1: 0, x2: xCuts[0], y2: 0 },
+            { x1: L, y1: yCuts[steps - 1], x2: L, y2: W },
+            { x1: L, y1: W, x2: 0, y2: W },
+            { x1: 0, y1: W, x2: 0, y2: 0 }
+          ],
+          shiftEdges, trapEdges: [],
+          labels: [
+            { x: L / 2, y: W, side: 'bottom', text: `${L} m` },
+            { x: 0, y: W / 2, side: 'left', text: `${W} m` }
+          ],
+          formulas: [
+            { text: `(${L} + ${W}) × 2`, correct: true, hint: '答對！階梯型移邊後沒有多出內壁邊！' },
+            { text: `${L} + ${W}`, correct: false, hint: '記得長方形有四條邊，需要 × 2！' },
+            { text: `${L} × ${W}`, correct: false, hint: '長 × 闊是面積喔！' }
+          ]
+        };
+      } else {
+        // 自創凹字型（確保凹槽深度嚴格小於總闊一半，視覺比例真實）
+        const d = Math.min(param, Math.max(1, Math.floor(W / 2) - 1));
+        const wing = Math.floor(L / 3);
+        const x1 = wing, x2 = L - wing;
+        const ans = (L + W) * 2 + d * 2;
+        M2.levels[5] = {
+          id: 5,
+          title: `自創挑戰：凹字型菜園（凹槽深 ${d} m）`,
+          desc: '試試考考拍檔！這個自創凹字型菜園的總周界是多少？',
+          totalL: L, totalW: W, trapDepth: d, answer: ans,
+          outerBoxFormula: `(${L} + ${W}) × 2 + ${d} × 2 = ${ans} m`,
+          solutionNote: `大長方形周界 (${L} + ${W}) × 2 = ${(L + W) * 2} m，再加兩條 ${d} m 內壁邊 = ${ans} m！`,
+          polygon: [[0,0], [x1,0], [x1,d], [x2,d], [x2,0], [L,0], [L,W], [0,W]],
+          fixedOuterEdges: [
+            { x1: 0, y1: 0, x2: x1, y2: 0 },
+            { x1: x2, y1: 0, x2: L, y2: 0 },
+            { x1: L, y1: 0, x2: L, y2: W },
+            { x1: L, y1: W, x2: 0, y2: W },
+            { x1: 0, y1: W, x2: 0, y2: 0 }
+          ],
+          shiftEdges: [
+            { id: 'cn-h', axis: 'h', dir: -1, x1: x1, y1: d, x2: x2, y2: d, tx1: x1, ty1: 0, tx2: x2, ty2: 0, color: '#0284c7', progress: 0 }
+          ],
+          trapEdges: [
+            { id: 'cn-t1', x1: x1, y1: 0, x2: x1, y2: d, labelSide: 'left', text: `${d} m` },
+            { id: 'cn-t2', x1: x2, y1: 0, x2: x2, y2: d, labelSide: 'right', text: `${d} m` }
+          ],
+          labels: [
+            { x: L / 2, y: W, side: 'bottom', text: `${L} m` },
+            { x: 0, y: W / 2, side: 'left', text: `${W} m` }
+          ],
+          formulas: [
+            { text: `(${L} + ${W}) × 2`, correct: false, hint: `別忘了兩條 ${d} m 的紅色內壁邊喔！` },
+            { text: `(${L} + ${W}) × 2 + ${d} × 2`, correct: true, hint: `完全正確！大長方形再加兩條 ${d} m 內壁邊！` },
+            { text: `(${L} + ${W}) × 2 + ${d}`, correct: false, hint: `凹槽有左右「兩條」${d} m 內壁邊喔！` }
+          ]
+        };
+      }
+
+      if (shouldRender && M2.currentLevel === 5) {
+        Patrol.stop();
+        SoundFX.click();
+        M2.inputStr = '';
+        M2.selectedFormulaIdx = null;
+        updateM2InputUI();
+        hideM2Panels();
+        renderM2();
+        renderM2Formulas();
+      }
+    }
+
+    function selectM2Level(lvlNum) {
+      Patrol.stop();
+      SoundFX.click();
+      M2.currentLevel = lvlNum;
+      M2.inputStr = '';
+      M2.selectedFormulaIdx = null;
+      updateM2InputUI();
+      hideM2Panels();
+
+      [1, 2, 3, 4, 5].forEach(n => {
+        const btn = document.getElementById(`btn-lvl-${n}`);
+        if (n === lvlNum) {
+          btn.className = 'farm-btn flex-1 sm:flex-none px-3 py-2 rounded-2xl font-black text-xs sm:text-sm border-2 bg-sky-600 text-white border-sky-700 shadow flex items-center justify-center gap-1';
+        } else {
+          btn.className = 'farm-btn flex-1 sm:flex-none px-3 py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 bg-slate-50 text-slate-700 border-slate-200 hover:bg-sky-50 flex items-center justify-center gap-1';
+        }
+      });
+
+      const bar = document.getElementById('m2-custom-bar');
+      if (lvlNum === 5) bar.classList.remove('hidden');
+      else bar.classList.add('hidden');
+
+      renderM2();
+      renderM2Formulas();
+    }
+
+    function hideM2Panels() {
+      document.getElementById('m2-feedback-box').classList.add('hidden');
+      document.getElementById('m2-solution-card').classList.add('hidden');
+    }
+
+    function renderM2Formulas() {
+      const lvl = M2.levels[M2.currentLevel];
+      const box = document.getElementById('m2-formula-choices');
+      const status = document.getElementById('m2-formula-status');
+      status.textContent = '點選驗證思路';
+      status.className = 'text-[11px] font-bold text-sky-600';
+      box.innerHTML = '';
+
+      lvl.formulas.forEach((f, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `formula-opt-${idx}`;
+        btn.className = 'formula-card w-full text-left px-3.5 py-2 rounded-xl bg-white border-2 border-sky-200 hover:border-sky-400 font-black text-sm sm:text-base text-slate-800 flex items-center justify-between shadow-sm tabular-nums';
+        btn.innerHTML = `<span>${f.text}</span><span class="text-xs font-bold text-slate-400">點選</span>`;
+        btn.onclick = () => selectM2Formula(idx);
+        box.appendChild(btn);
+      });
+    }
+
+    function selectM2Formula(idx) {
+      const lvl = M2.levels[M2.currentLevel];
+      const f = lvl.formulas[idx];
+      const status = document.getElementById('m2-formula-status');
+
+      lvl.formulas.forEach((_, i) => {
+        const el = document.getElementById(`formula-opt-${i}`);
+        if (!el) return;
+        el.className = 'formula-card w-full text-left px-3.5 py-2 rounded-xl bg-white border-2 border-sky-200 font-black text-sm sm:text-base text-slate-800 flex items-center justify-between shadow-sm tabular-nums';
+        el.querySelector('span:last-child').textContent = '點選';
+        el.querySelector('span:last-child').className = 'text-xs font-bold text-slate-400';
+      });
+
+      const chosen = document.getElementById(`formula-opt-${idx}`);
+      if (f.correct) {
+        SoundFX.success();
+        chosen.className = 'formula-card w-full text-left px-3.5 py-2 rounded-xl bg-emerald-50 border-2 border-emerald-500 font-black text-sm sm:text-base text-emerald-900 flex items-center justify-between shadow-sm tabular-nums';
+        chosen.querySelector('span:last-child').textContent = '✅ 算式正確';
+        chosen.querySelector('span:last-child').className = 'text-xs font-black text-emerald-600';
+        status.textContent = '思路正確！請算答案';
+        status.className = 'text-[11px] font-black text-emerald-600';
+        showM2Feedback(`✨ ${f.hint} 現在請在下方算出結果吧！`, 'success');
+      } else {
+        SoundFX.warn();
+        chosen.className = 'formula-card w-full text-left px-3.5 py-2 rounded-xl bg-rose-50 border-2 border-rose-400 font-black text-sm sm:text-base text-rose-800 flex items-center justify-between shadow-sm tabular-nums';
+        chosen.querySelector('span:last-child').textContent = '再想想';
+        chosen.querySelector('span:last-child').className = 'text-xs font-black text-rose-600';
+        status.textContent = '再檢查一下圖形';
+        status.className = 'text-[11px] font-black text-rose-600';
+        showM2Feedback(f.hint, 'error');
+      }
+    }
+
+    function resetM2Segments() {
+      Patrol.stop();
+      SoundFX.shiftBack();
+      const lvl = M2.levels[M2.currentLevel];
+      lvl.shiftEdges.forEach(s => { s.progress = 0; });
+      M2.animatingIds.clear();
+      renderM2();
+    }
+
+    function autoShiftNextM2() {
+      Patrol.stop();
+      const lvl = M2.levels[M2.currentLevel];
+      const next = lvl.shiftEdges.find(s => s.progress < 0.99 && !M2.animatingIds.has(s.id));
+      if (!next) {
+        showToast('全部可平移的邊都已在最外框！你也可以把邊線拖回原位再觀察喔。', 'info');
+        return;
+      }
+      animateSegmentTo(next, 1);
+    }
+
+    // 支援雙向動畫（移出去 target=1，移回原位 target=0）
+    function animateSegmentTo(seg, target) {
+      if (M2.animatingIds.has(seg.id)) return;
+      M2.animatingIds.add(seg.id);
+      const startVal = seg.progress;
+      const startTime = performance.now();
+      const duration = 380;
+      if (target === 1) SoundFX.shift();
+      else SoundFX.shiftBack();
+
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        seg.progress = startVal + (target - startVal) * eased;
+        renderM2();
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          seg.progress = target;
+          M2.animatingIds.delete(seg.id);
+          renderM2();
+          if (target === 1) checkTrapAfterShift();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function checkTrapAfterShift() {
+      const lvl = M2.levels[M2.currentLevel];
+      if (lvl.trapEdges.length > 0 && lvl.shiftEdges.every(s => s.progress >= 0.99)) {
+        SoundFX.warn();
+        showToast(`🚨 留意這兩條 ${lvl.trapDepth} m 的紅色內壁邊還沒有算進去喔！`, 'error');
+      }
+    }
+
+    function getM2Transform(lvl) {
+      const svgW = 640, svgH = 430;
+      const padX = 94, padY = 66;
+      const scale = Math.min((svgW - padX * 2) / lvl.totalL, (svgH - padY * 2) / lvl.totalW);
+      const ox = (svgW - lvl.totalL * scale) / 2 + 12;
+      const oy = (svgH - lvl.totalW * scale) / 2 - 2;
+      return { scale, toX: x => ox + x * scale, toY: y => oy + y * scale };
+    }
+
+    // 啟動模組二「🐶 小狗巡邏量周界」：沿真實多邊形外框（包含凹槽內壁！）走一圈
+    function startM2Patrol() {
+      const lvl = M2.levels[M2.currentLevel];
+      const { toX, toY } = getM2Transform(lvl);
+      const poly = lvl.polygon;
+
+      const isTrapSegment = (ax, ay, bx, by) => {
+        return lvl.trapEdges.some(te =>
+          (te.x1 === ax && te.y1 === ay && te.x2 === bx && te.y2 === by) ||
+          (te.x1 === bx && te.y1 === by && te.x2 === ax && te.y2 === ay)
+        );
+      };
+
+      const edges = [];
+      for (let i = 0; i < poly.length; i++) {
+        const [ax, ay] = poly[i];
+        const [bx, by] = poly[(i + 1) % poly.length];
+        edges.push({
+          x1: toX(ax), y1: toY(ay),
+          x2: toX(bx), y2: toY(by),
+          len: Math.hypot(bx - ax, by - ay),
+          isTrap: isTrapSegment(ax, ay, bx, by)
+        });
+      }
+      Patrol.run('m2-svg', 'm2-patrol-hud', 'm2-patrol-text', edges, lvl.answer);
+    }
+
+    function renderM2() {
+      const lvl = M2.levels[M2.currentLevel];
+      if (!lvl) return;
+
+      document.getElementById('m2-level-title').textContent = lvl.title;
+      document.getElementById('m2-level-desc').textContent = lvl.desc;
+
+      const shiftedCount = lvl.shiftEdges.filter(s => s.progress >= 0.99).length;
+      const totalShift = lvl.shiftEdges.length;
+      document.getElementById('m2-shift-counter').textContent = `已移邊：${shiftedCount} / ${totalShift} 條`;
+
+      const trapBanner = document.getElementById('m2-trap-alert');
+      const trapActive = lvl.trapEdges.length > 0 && shiftedCount === totalShift;
+      if (trapActive) {
+        document.getElementById('m2-trap-title').textContent =
+          `留意這兩條紅色的內壁邊（各 ${lvl.trapDepth} m）還沒有算進去喔！`;
+        trapBanner.classList.remove('hidden');
+      } else {
+        trapBanner.classList.add('hidden');
+      }
+
+      const svg = document.getElementById('m2-svg');
+      svg.innerHTML = '';
+      const { scale, toX, toY } = getM2Transform(lvl);
+
+      // 1. 外接大長方形虛線預覽框
+      svg.appendChild(createSvgEl('rect', {
+        x: toX(0), y: toY(0), width: lvl.totalL * scale, height: lvl.totalW * scale,
+        fill: 'none', stroke: '#94a3b8', 'stroke-width': 2, 'stroke-dasharray': '6 6', opacity: '0.55'
+      }));
+
+      // 2. 草地多邊形底圖
+      svg.appendChild(createSvgEl('polygon', {
+        points: lvl.polygon.map(([x, y]) => `${toX(x)},${toY(y)}`).join(' '),
+        fill: '#86efac', 'fill-opacity': '0.78'
+      }));
+      svg.appendChild(createSvgEl('text', {
+        x: toX(lvl.totalL * 0.22), y: toY(lvl.totalW * 0.72),
+        'font-size': '25', opacity: '0.5', 'pointer-events': 'none'
+      }, '🥕🥬🌻'));
+
+      // 3. 原有固定外框邊
+      lvl.fixedOuterEdges.forEach(e => {
+        svg.appendChild(createSvgEl('line', {
+          x1: toX(e.x1), y1: toY(e.y1), x2: toX(e.x2), y2: toY(e.y2),
+          stroke: '#92400e', 'stroke-width': 7, 'stroke-linecap': 'round'
+        }));
+      });
+
+      // 4. 凹字型無法抵消的紅色內壁邊
+      lvl.trapEdges.forEach(te => {
+        const g = createSvgEl('g', { style: 'cursor: pointer;' });
+        const lineAttrs = {
+          x1: toX(te.x1), y1: toY(te.y1), x2: toX(te.x2), y2: toY(te.y2),
+          stroke: trapActive ? '#ef4444' : '#b91c1c',
+          'stroke-width': trapActive ? 8 : 7,
+          'stroke-linecap': 'round'
+        };
+        if (trapActive) lineAttrs.class = 'trap-wall-flash';
+        g.appendChild(createSvgEl('line', lineAttrs));
+
+        const hit = createSvgEl('line', {
+          x1: toX(te.x1), y1: toY(te.y1), x2: toX(te.x2), y2: toY(te.y2),
+          stroke: 'transparent', 'stroke-width': 32
+        });
+        hit.addEventListener('pointerdown', ev => {
+          ev.preventDefault();
+          SoundFX.warn();
+          g.classList.add('shake-now');
+          setTimeout(() => g.classList.remove('shake-now'), 420);
+          showToast(`這條 ${te.text} 是凹槽內壁邊，無法抵消，算周界時必須額外加上去！`, 'error');
+        });
+        g.appendChild(hit);
+
+        // 標籤位置（支援左右及上下內壁邊）
+        let mx = toX((te.x1 + te.x2) / 2);
+        let my = toY((te.y1 + te.y2) / 2);
+        if (te.labelSide === 'left') mx -= 28;
+        if (te.labelSide === 'right') mx += 28;
+        if (te.labelSide === 'top') my -= 20;
+        if (te.labelSide === 'bottom') my += 20;
+
+        g.appendChild(createSvgEl('rect', {
+          x: mx - 23, y: my - 12, width: 46, height: 24, rx: 12,
+          fill: trapActive ? '#ef4444' : '#fee2e2',
+          stroke: trapActive ? '#ffffff' : '#ef4444', 'stroke-width': 2
+        }));
+        g.appendChild(createSvgEl('text', {
+          x: mx, y: my + 1, 'text-anchor': 'middle', 'dominant-baseline': 'middle',
+          fill: trapActive ? '#ffffff' : '#b91c1c',
+          'font-size': '13.5', 'font-weight': '900', 'pointer-events': 'none'
+        }, te.text));
+        svg.appendChild(g);
+      });
+
+      // 5. 可雙向拖曳/輕點的內凹邊線
+      lvl.shiftEdges.forEach(seg => {
+        const p = seg.progress;
+        const cx1 = seg.x1 + (seg.tx1 - seg.x1) * p;
+        const cy1 = seg.y1 + (seg.ty1 - seg.y1) * p;
+        const cx2 = seg.x2 + (seg.tx2 - seg.x2) * p;
+        const cy2 = seg.y2 + (seg.ty2 - seg.y2) * p;
+
+        // 原位同色虛線 + 移動軌跡線
+        if (p > 0.02) {
+          svg.appendChild(createSvgEl('line', {
+            x1: toX(seg.x1), y1: toY(seg.y1), x2: toX(seg.x2), y2: toY(seg.y2),
+            stroke: seg.color, 'stroke-width': 4, 'stroke-dasharray': '7 6', opacity: '0.82'
+          }));
+          svg.appendChild(createSvgEl('line', {
+            x1: toX(seg.x1), y1: toY(seg.y1), x2: toX(cx1), y2: toY(cy1),
+            stroke: seg.color, 'stroke-width': 1.5, 'stroke-dasharray': '3 4', opacity: '0.45'
+          }));
+          svg.appendChild(createSvgEl('line', {
+            x1: toX(seg.x2), y1: toY(seg.y2), x2: toX(cx2), y2: toY(cy2),
+            stroke: seg.color, 'stroke-width': 1.5, 'stroke-dasharray': '3 4', opacity: '0.45'
+          }));
+        }
+
+        // 實線本體
+        svg.appendChild(createSvgEl('line', {
+          x1: toX(cx1), y1: toY(cy1), x2: toX(cx2), y2: toY(cy2),
+          stroke: seg.color, 'stroke-width': 8, 'stroke-linecap': 'round'
+        }));
+
+        // 互動感應區與方向圓鈕（已移出也可反向滑回驗證「長度不變」！）
+        const midX = toX((cx1 + cx2) / 2);
+        const midY = toY((cy1 + cy2) / 2);
+        const interactG = createSvgEl('g', {
+          style: seg.axis === 'h' ? 'cursor: ns-resize;' : 'cursor: ew-resize;'
+        });
+        interactG.appendChild(createSvgEl('line', {
+          x1: toX(cx1), y1: toY(cy1), x2: toX(cx2), y2: toY(cy2),
+          stroke: 'transparent', 'stroke-width': 38
+        }));
+
+        const isOut = p >= 0.99;
+        const badge = createSvgEl('g', { class: isOut ? '' : 'handle-pulse' });
+        badge.appendChild(createSvgEl('circle', {
+          cx: midX, cy: midY, r: isOut ? 11 : 14.5,
+          fill: isOut ? '#ffffff' : seg.color,
+          stroke: isOut ? seg.color : '#ffffff',
+          'stroke-width': 2.8
+        }));
+        const arrowChar = seg.axis === 'h' ? (isOut ? '↕' : '↑') : (isOut ? '↔' : '→');
+        badge.appendChild(createSvgEl('text', {
+          x: midX, y: midY + 1, 'text-anchor': 'middle', 'dominant-baseline': 'middle',
+          fill: isOut ? seg.color : '#ffffff',
+          'font-size': isOut ? '12' : '14', 'font-weight': '900', 'pointer-events': 'none'
+        }, arrowChar));
+        interactG.appendChild(badge);
+
+        // 正在拖曳這條線時，浮現「長度不變！」小氣泡
+        if (M2.draggingSegId === seg.id && p > 0.08 && p < 0.92) {
+          const tipY = seg.axis === 'h' ? midY - 24 : midY - 22;
+          interactG.appendChild(createSvgEl('rect', {
+            x: midX - 38, y: tipY - 11, width: 76, height: 22, rx: 11,
+            fill: '#0f172a', opacity: '0.88'
+          }));
+          interactG.appendChild(createSvgEl('text', {
+            x: midX, y: tipY + 1, 'text-anchor': 'middle', 'dominant-baseline': 'middle',
+            fill: '#fde047', 'font-size': '11.5', 'font-weight': '900', 'pointer-events': 'none'
+          }, '長度不變！'));
+        }
+
+        interactG.addEventListener('pointerdown', ev => startM2DragOrTap(ev, seg));
+        svg.appendChild(interactG);
+      });
+
+      // 6. 總長與總闊標示
+      lvl.labels.forEach(lb => {
+        let lx = toX(lb.x), ly = toY(lb.y);
+        if (lb.side === 'bottom') {
+          ly += 30;
+          svg.appendChild(createSvgEl('line', {
+            x1: toX(0), y1: ly - 13, x2: toX(lvl.totalL), y2: ly - 13,
+            stroke: '#0f172a', 'stroke-width': 1.8, opacity: '0.4'
+          }));
+        } else if (lb.side === 'left') {
+          lx -= 44;
+          svg.appendChild(createSvgEl('line', {
+            x1: lx + 24, y1: toY(0), x2: lx + 24, y2: toY(lvl.totalW),
+            stroke: '#0f172a', 'stroke-width': 1.8, opacity: '0.4'
+          }));
+        }
+        svg.appendChild(createSvgEl('rect', {
+          x: lx - 30, y: ly - 14, width: 60, height: 28, rx: 14,
+          fill: '#1e293b', stroke: '#ffffff', 'stroke-width': 2
+        }));
+        svg.appendChild(createSvgEl('text', {
+          x: lx, y: ly + 1, 'text-anchor': 'middle', 'dominant-baseline': 'middle',
+          fill: '#ffffff', 'font-size': '14.5', 'font-weight': '900'
+        }, lb.text));
+      });
+
+      // 7. 全部平移完成後顯示外框合成長度
+      if (shiftedCount === totalShift) {
+        if (lvl.shiftEdges.some(s => s.axis === 'h')) {
+          const tx = toX(lvl.totalL / 2), ty = toY(0) - 24;
+          svg.appendChild(createSvgEl('rect', {
+            x: tx - 46, y: ty - 13, width: 92, height: 26, rx: 13,
+            fill: '#0284c7', stroke: '#ffffff', 'stroke-width': 2
+          }));
+          svg.appendChild(createSvgEl('text', {
+            x: tx, y: ty + 1, 'text-anchor': 'middle', 'dominant-baseline': 'middle',
+            fill: '#ffffff', 'font-size': '12.5', 'font-weight': '900'
+          }, `合成 ${lvl.totalL} m`));
+        }
+        if (lvl.shiftEdges.some(s => s.axis === 'v')) {
+          const rx = toX(lvl.totalL) + 46, ry = toY(lvl.totalW / 2);
+          svg.appendChild(createSvgEl('rect', {
+            x: rx - 42, y: ry - 13, width: 84, height: 26, rx: 13,
+            fill: '#ea580c', stroke: '#ffffff', 'stroke-width': 2
+          }));
+          svg.appendChild(createSvgEl('text', {
+            x: rx, y: ry + 1, 'text-anchor': 'middle', 'dominant-baseline': 'middle',
+            fill: '#ffffff', 'font-size': '12.5', 'font-weight': '900'
+          }, `合成 ${lvl.totalW} m`));
+        }
+      }
+    }
+
+    // 雙向拖曳與點擊切換（移出 ↔ 移回原位）
+    function startM2DragOrTap(e, seg) {
+      e.preventDefault();
+      Patrol.stop();
+      if (M2.animatingIds.has(seg.id)) return;
+
+      const svg = document.getElementById('m2-svg');
+      const lvl = M2.levels[M2.currentLevel];
+      const { scale } = getM2Transform(lvl);
+
+      const startPt = clientToSvgPoint(svg, e.clientX, e.clientY);
+      const startProgress = seg.progress;
+      let maxMoved = 0;
+      M2.draggingSegId = seg.id;
+
+      const distUnits = seg.axis === 'h'
+        ? Math.abs(seg.ty1 - seg.y1)
+        : Math.abs(seg.tx1 - seg.x1);
+      const totalDistPx = Math.max(1, distUnits * scale);
+
+      try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+
+      const onMove = (ev) => {
+        const pt = clientToSvgPoint(svg, ev.clientX, ev.clientY);
+        const dx = pt.x - startPt.x;
+        const dy = pt.y - startPt.y;
+        maxMoved = Math.max(maxMoved, Math.hypot(dx, dy));
+
+        const delta = seg.axis === 'h' ? (-dy) / totalDistPx : dx / totalDistPx;
+        seg.progress = Math.max(0, Math.min(1, startProgress + delta));
+        renderM2();
+      };
+
+      const onUp = (ev) => {
+        M2.draggingSegId = null;
+        svg.removeEventListener('pointermove', onMove);
+        svg.removeEventListener('pointerup', onUp);
+        svg.removeEventListener('pointercancel', onUp);
+        try { svg.releasePointerCapture(ev.pointerId); } catch (_) {}
+
+        if (maxMoved < 10) {
+          // 輕點：在原位與外框之間平滑來回切換
+          animateSegmentTo(seg, startProgress >= 0.5 ? 0 : 1);
+        } else {
+          // 拖曳：按接近哪一端自動吸附
+          animateSegmentTo(seg, seg.progress >= 0.45 ? 1 : 0);
+        }
+      };
+
+      svg.addEventListener('pointermove', onMove);
+      svg.addEventListener('pointerup', onUp);
+      svg.addEventListener('pointercancel', onUp);
+    }
+
+    /* =========================================================================
+       6. 模組二：觸控數字鍵盤與智慧迷思診斷
+       ========================================================================= */
+    function updateM2InputUI() {
+      document.getElementById('m2-answer-input').value = M2.inputStr;
+    }
+    function numpadPress(d) {
+      SoundFX.click();
+      if (M2.inputStr.length >= 3) return;
+      M2.inputStr += d;
+      updateM2InputUI();
+    }
+    function numpadBackspace() {
+      SoundFX.click();
+      M2.inputStr = M2.inputStr.slice(0, -1);
+      updateM2InputUI();
+    }
+    function numpadClear() {
+      SoundFX.click();
+      M2.inputStr = '';
+      updateM2InputUI();
+    }
+
+    function showM2Feedback(html, type = 'warn') {
+      const box = document.getElementById('m2-feedback-box');
+      const map = {
+        warn: 'bg-amber-50 border-amber-300 text-amber-900',
+        error: 'bg-rose-50 border-rose-400 text-rose-800',
+        success: 'bg-emerald-50 border-emerald-400 text-emerald-900'
+      };
+      box.className = `p-3 rounded-2xl border-2 text-xs sm:text-sm font-bold leading-relaxed pop-in ${map[type] || map.warn}`;
+      box.innerHTML = html;
+      box.classList.remove('hidden');
+    }
+
+    function checkM2Answer() {
+      const lvl = M2.levels[M2.currentLevel];
+      if (!M2.inputStr) {
+        SoundFX.warn();
+        showM2Feedback('請先點按數字鍵盤輸入總周界數值喔！', 'warn');
+        return;
+      }
+
+      const val = parseInt(M2.inputStr, 10);
+      const outerBox = (lvl.totalL + lvl.totalW) * 2;
+      const half = lvl.totalL + lvl.totalW;
+
+      if (val === lvl.answer) {
+        lvl.shiftEdges.forEach(s => { if (s.progress < 1) animateSegmentTo(s, 1); });
+        M2.solvedLevels[lvl.id] = true;
+        document.getElementById(`badge-lvl-${lvl.id}`)?.classList.remove('hidden');
+
+        document.getElementById('m2-feedback-box').classList.add('hidden');
+        document.getElementById('m2-solution-formula').textContent = lvl.outerBoxFormula;
+        document.getElementById('m2-solution-note').textContent = lvl.solutionNote;
+
+        const nextBtn = document.getElementById('btn-m2-next');
+        if (lvl.id < 4) nextBtn.textContent = `挑戰關卡 ${lvl.id + 1} ➜`;
+        else if (lvl.id === 4) nextBtn.textContent = '🎨 試玩自創題目 ➜';
+        else nextBtn.textContent = '🎲 再生成一題新挑戰';
+
+        document.getElementById('m2-solution-card').classList.remove('hidden');
+        SoundFX.success();
+
+        if ([1, 2, 3, 4].every(k => M2.solvedLevels[k]) && (lvl.id === 3 || lvl.id === 4)) {
+          setTimeout(() => {
+            openCelebrationModal(
+              '🧙‍♂️',
+              '恭喜成為移邊法大法師！',
+              '你已成功破解 L 型、三層階梯、上方凹字型與側邊凹字型全部挑戰！',
+              '📜 <strong>不規則圖形周界必勝口訣：</strong><br>1️⃣ 先將內凹邊線向外平移，拼成大長方形。<br>2️⃣ 檢查有沒有剩下無法抵消的「內壁邊」——若有，記得全部加上去！'
+            );
+          }, 500);
+        }
+        return;
+      }
+
+      // 精準針對小四迷思提供診斷（不直接給答案）
+      SoundFX.warn();
+      if (lvl.trapEdges.length > 0 && val === outerBox) {
+        showM2Feedback(
+          `🚨 <strong>落入凹字型陷阱了！</strong><br>${outerBox} m 只是外圍大長方形周界，別忘了加上兩條各 <strong>${lvl.trapDepth} m</strong> 的紅色內壁邊！試按「🐶 巡邏量周界」看看！`,
+          'error'
+        );
+      } else if (lvl.trapEdges.length > 0 && val === outerBox + lvl.trapDepth) {
+        showM2Feedback(
+          `🧐 <strong>非常接近！</strong>你只加了「一條」${lvl.trapDepth} m 內壁邊，數數凹槽左右或上下共有<strong>兩條</strong>喔！`,
+          'warn'
+        );
+      } else if (val === half) {
+        showM2Feedback(
+          `💡 <strong>溫馨提示：</strong>${val} m 只是「一條長 + 一條闊」，長方形有四條邊，記得要 <strong>× 2</strong>！`,
+          'warn'
+        );
+      } else if (val === lvl.totalL * lvl.totalW) {
+        showM2Feedback(
+          '🧭 <strong>小心混淆周界與面積！</strong>周界是邊緣一圈的總長度，請用 <strong>(長 + 闊) × 2</strong>，不是長 × 闊喔！',
+          'error'
+        );
+      } else {
+        showM2Feedback(
+          `🤔 <strong>再細心算一算！</strong>可以先在上方「步驟一」點選正確算式，再把算式結果算出來喔！`,
+          'warn'
+        );
+      }
+    }
+
+    function goNextM2Level() {
+      if (M2.currentLevel < 5) selectM2Level(M2.currentLevel + 1);
+      else generateCustomLevel(true);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (currentModule !== 2) return;
+      if (e.key >= '0' && e.key <= '9') numpadPress(e.key);
+      else if (e.key === 'Backspace') numpadBackspace();
+      else if (e.key === 'Enter') checkM2Answer();
+    });
+
+    /* =========================================================================
+       7. 初始化（window.onload）
+       ========================================================================= */
+    window.onload = function () {
+      try {
+        buildM2Levels();
+        updateM1TargetButtons();
+        document.getElementById('btn-toggle-all-sides').className =
+          'farm-btn px-3 py-1.5 rounded-2xl text-xs font-bold border-2 bg-sky-50 border-sky-300 text-sky-800 flex items-center gap-1';
+        document.getElementById('btn-toggle-crops').className =
+          'farm-btn px-3 py-1.5 rounded-2xl text-xs font-bold border-2 bg-slate-50 border-slate-300 text-slate-600 flex items-center gap-1';
+
+        selectM2Level(1);
+        switchModule(1);
+        renderM1Table();
+      } catch (err) {
+        console.error('初始化圍欄設計師 2.0 失敗：', err);
+      }
+    };
+  </script>
+</body>
+</html>
